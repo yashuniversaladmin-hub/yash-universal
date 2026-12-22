@@ -1,0 +1,30 @@
+{
+  "name": "yash-universal",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "node scripts/dev-customer-stack.js",
+    "dev:website": "npm --prefix customer-website run dev",
+    "dev:admin": "npm --prefix admin-dashboard run dev",
+    "start:customer-app": "npm --prefix customer-app run start",
+    "start:rider-app": "npm --prefix rider-app run start",
+    "start:warehouse-app": "npm --prefix warehouse-app run start",
+    "start:backend": "npm --prefix backend run start:dev",
+    "install:website": "npm --prefix customer-website install",
+    "install:admin": "npm --prefix admin-dashboard install",
+    "install:customer-app": "npm --prefix customer-app install",
+    "install:rider-app": "npm --prefix rider-app install",
+    "install:warehouse-app": "npm --prefix warehouse-app install",
+    "install:backend": "npm --prefix backend install",
+    "install:all": "npm run install:website && npm run install:admin && npm run install:customer-app && npm run install:rider-app && npm run install:warehouse-app && npm run install:backend",
+    "build:website": "npm --prefix customer-website run build",
+    "build:admin": "npm --prefix admin-dashboard run build",
+    "typecheck:customer-app": "npm --prefix customer-app run typecheck",
+    "typecheck:rider-app": "npm --prefix rider-app run typecheck",
+    "typecheck:warehouse-app": "npm --prefix warehouse-app run typecheck",
+    "build:backend": "npm --prefix backend run build",
+    "typecheck:backend": "npm --prefix backend run typecheck",
+    "test:backend": "npm --prefix backend test",
+    "check": "npm run build:website && npm run build:admin && npm run typecheck:customer-app && npm run typecheck:rider-app && npm run typecheck:warehouse-app && npm run typecheck:backend && npm run test:backend"
+  }
+}

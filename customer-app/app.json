@@ -1,0 +1,14 @@
+{
+  "expo": {
+    "name": "Yash Universal",
+    "slug": "yash-universal-customer",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "yash-customer",
+    "userInterfaceStyle": "light",
+    "plugins": [
+      "expo-router",
+      "expo-asset"
+    ]
+  }
+}

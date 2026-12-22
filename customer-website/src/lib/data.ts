@@ -1,0 +1,291 @@
+export interface Product {
+  id: string;
+  sku: string;
+  nameEn: string;
+  nameAr: string;
+  descEn: string;
+  descAr: string;
+  categorySlug: string;
+  categoryEn: string;
+  categoryAr: string;
+  unitEn: string;
+  unitAr: string;
+  priceSar: number;
+  oldPriceSar?: number;
+  stockQty: number;
+  status: 'available' | 'low_stock' | 'unavailable';
+  isWeighted?: boolean;
+  badgeColor: string;
+  imageUrl?: string;
+}
+
+export interface Category {
+  slug: string;
+  nameEn: string;
+  nameAr: string;
+  subEn: string[];
+  subAr: string[];
+  count: number;
+}
+
+export const CATEGORIES: Category[] = [
+  {
+    slug: 'dairy-eggs',
+    nameEn: 'Dairy & Eggs',
+    nameAr: 'الألبان والبيض',
+    subEn: ['Fresh Milk', 'Yogurt & Laban', 'Cheese', 'Farm Eggs'],
+    subAr: ['حليب طازج', 'لبن وزبادي', 'أجبان', 'بيض طازج'],
+    count: 42,
+  },
+  {
+    slug: 'bakery',
+    nameEn: 'Bakery',
+    nameAr: 'المخبوزات',
+    subEn: ['Arabic Bread', 'Toast & Buns', 'Pastries'],
+    subAr: ['خبز عربي', 'توست وصامولي', 'معجنات'],
+    count: 28,
+  },
+  {
+    slug: 'fruits-veg',
+    nameEn: 'Fruits & Vegetables',
+    nameAr: 'الفواكه والخضروات',
+    subEn: ['Fresh Fruits', 'Leafy Greens', 'Local Dates'],
+    subAr: ['فواكه طازجة', 'ورقيات', 'تمور محلية'],
+    count: 64,
+  },
+  {
+    slug: 'pantry',
+    nameEn: 'Pantry & Honey',
+    nameAr: 'المؤونة والعسل',
+    subEn: ['Mountain Honey', 'Rice & Grains', 'Cooking Oils'],
+    subAr: ['عسل جبلي', 'أرز وحبوب', 'زيوت الطبخ'],
+    count: 85,
+  },
+  {
+    slug: 'beverages',
+    nameEn: 'Beverages',
+    nameAr: 'المشروبات',
+    subEn: ['Water', 'Juices', 'Arabic Coffee & Tea'],
+    subAr: ['مياه', 'عصائر', 'قهوة عربية وشاي'],
+    count: 51,
+  },
+  {
+    slug: 'household',
+    nameEn: 'Daily Essentials',
+    nameAr: 'الاحتياجات اليومية',
+    subEn: ['Cleaning', 'Paper & Tissues', 'Personal Care'],
+    subAr: ['منظفات', 'مناديل ورقية', 'عناية شخصية'],
+    count: 73,
+  },
+  {
+    slug: 'electronics',
+    nameEn: 'Electronics',
+    nameAr: 'الإلكترونيات',
+    subEn: ['Audio', 'Wearables'],
+    subAr: ['الصوتيات', 'الأجهزة القابلة للارتداء'],
+    count: 2,
+  },
+  {
+    slug: 'fashion',
+    nameEn: 'Fashion',
+    nameAr: 'الأزياء',
+    subEn: ['Clothing'],
+    subAr: ['الملابس'],
+    count: 1,
+  },
+  {
+    slug: 'groceries',
+    nameEn: 'Dates & Groceries',
+    nameAr: 'التمور والبقالة',
+    subEn: ['Dates'],
+    subAr: ['التمور'],
+    count: 1,
+  },
+];
+
+export const PRODUCTS: Product[] = [
+  {
+    id: 'PRD-001',
+    sku: 'YU-DRY-101',
+    nameEn: 'Almarai Fresh Full Fat Milk 2L',
+    nameAr: 'حليب المراعي طازج كامل الدسم ٢ لتر',
+    descEn: '100% pure fresh cow milk, chilled and stored in our central Abha warehouse.',
+    descAr: 'حليب أبقار طازج ١٠٠٪ محفوظ مبرداً في مستودعنا المركزي بأبها.',
+    categorySlug: 'dairy-eggs',
+    categoryEn: 'Dairy & Eggs',
+    categoryAr: 'الألبان والبيض',
+    unitEn: '2 L Bottle',
+    unitAr: 'عبوة ٢ لتر',
+    priceSar: 11.5,
+    stockQty: 48,
+    status: 'available',
+    badgeColor: '#17365D',
+  },
+  {
+    id: 'PRD-002',
+    sku: 'YU-BAK-204',
+    nameEn: 'Fresh Arabic Khobz Pack (6 pcs)',
+    nameAr: 'خبز عربي طازج (٦ حبات)',
+    descEn: 'Baked daily every morning for soft texture and authentic taste.',
+    descAr: 'مخبوز يومياً كل صباح لقوام طري وطعم أصيل.',
+    categorySlug: 'bakery',
+    categoryEn: 'Bakery',
+    categoryAr: 'المخبوزات',
+    unitEn: '1 Pack',
+    unitAr: 'ربطة ١',
+    priceSar: 3.0,
+    stockQty: 6,
+    status: 'low_stock',
+    badgeColor: '#B7791F',
+  },
+  {
+    id: 'PRD-003',
+    sku: 'YU-PRD-309',
+    nameEn: 'Abha Mountain Sidr Honey 500g',
+    nameAr: 'عسل سدر جبال أبها ٥٠٠ جم',
+    descEn: 'Pure Asir highlands Sidr honey, batch-tested and sealed.',
+    descAr: 'عسل سدر نقي من مرتفعات عسير، مفحوص ومختوم.',
+    categorySlug: 'pantry',
+    categoryEn: 'Pantry & Honey',
+    categoryAr: 'المؤونة والعسل',
+    unitEn: '500 g Jar',
+    unitAr: 'برطمان ٥٠٠ جم',
+    priceSar: 145.0,
+    oldPriceSar: 165.0,
+    stockQty: 14,
+    status: 'available',
+    badgeColor: '#16845B',
+  },
+  {
+    id: 'PRD-004',
+    sku: 'YU-FRT-412',
+    nameEn: 'Fresh Red Apples (Weighted)',
+    nameAr: 'تفاح أحمر طازج (بالوزن)',
+    descEn: 'Crisp red apples packed by exact weight at our central warehouse.',
+    descAr: 'تفاح أحمر مقرمش يوزن بدقة في مستودعنا المركزي.',
+    categorySlug: 'fruits-veg',
+    categoryEn: 'Fruits & Vegetables',
+    categoryAr: 'الفواكه والخضروات',
+    unitEn: '1 kg',
+    unitAr: '١ كجم',
+    priceSar: 8.75,
+    stockQty: 0,
+    status: 'unavailable',
+    isWeighted: true,
+    badgeColor: '#C43D3D',
+  },
+  {
+    id: 'PRD-005',
+    sku: 'YU-FRT-413',
+    nameEn: 'Fresh Gala Apples (Substitute)',
+    nameAr: 'تفاح جالا طازج (بديل مقترح)',
+    descEn: 'Sweet Gala apples, recommended substitute when Red Apples are out of stock.',
+    descAr: 'تفاح جالا حلو، بديل موصى به عند نفاد التفاح الأحمر.',
+    categorySlug: 'fruits-veg',
+    categoryEn: 'Fruits & Vegetables',
+    categoryAr: 'الفواكه والخضروات',
+    unitEn: '1 kg',
+    unitAr: '١ كجم',
+    priceSar: 9.25,
+    stockQty: 32,
+    status: 'available',
+    isWeighted: true,
+    badgeColor: '#2563EB',
+  },
+  {
+    id: 'PRD-006',
+    sku: 'YU-BEV-501',
+    nameEn: 'Berain Bottled Water 24x330ml',
+    nameAr: 'مياه بيرين ٢٤×٣٣٠ مل',
+    descEn: 'Balanced natural drinking water in convenient 330ml bottles.',
+    descAr: 'مياه شرب طبيعية متوازنة في عبوات ٣٣٠ مل.',
+    categorySlug: 'beverages',
+    categoryEn: 'Beverages',
+    categoryAr: 'المشروبات',
+    unitEn: 'Case of 24',
+    unitAr: 'كرتون ٢٤ عبوة',
+    priceSar: 16.0,
+    oldPriceSar: 19.5,
+    stockQty: 120,
+    status: 'available',
+    badgeColor: '#17365D',
+  },
+  {
+    id: 'PRD-007',
+    sku: 'ALF-ELC-101',
+    nameEn: 'Wireless Earbuds Pro',
+    nameAr: 'سماعات أذن لاسلكية برو',
+    descEn: 'Wireless earbuds with a compact charging case.',
+    descAr: 'سماعات أذن لاسلكية مع علبة شحن صغيرة.',
+    categorySlug: 'electronics',
+    categoryEn: 'Electronics',
+    categoryAr: 'الإلكترونيات',
+    unitEn: '1 Pair',
+    unitAr: 'زوج واحد',
+    priceSar: 149.0,
+    stockQty: 25,
+    status: 'available',
+    badgeColor: '#17365D',
+    imageUrl: 'https://images.unsplash.com/photo-1606220945770-b5b6c2c55bf1?auto=format&fit=crop&w=700&q=80',
+  },
+  {
+    id: 'PRD-008',
+    sku: 'ALF-ELC-102',
+    nameEn: 'Smart Watch Series 8',
+    nameAr: 'ساعة ذكية سيريس 8',
+    descEn: 'Smart watch with a touch display and activity tracking.',
+    descAr: 'ساعة ذكية بشاشة لمس وميزات لتتبع النشاط.',
+    categorySlug: 'electronics',
+    categoryEn: 'Electronics',
+    categoryAr: 'الإلكترونيات',
+    unitEn: '1 Piece',
+    unitAr: 'قطعة واحدة',
+    priceSar: 229.0,
+    stockQty: 18,
+    status: 'available',
+    badgeColor: '#17365D',
+    imageUrl: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=700&q=80',
+  },
+  {
+    id: 'PRD-009',
+    sku: 'ALF-FAS-201',
+    nameEn: 'Premium Cotton T-Shirt',
+    nameAr: 'قميص قطني فاخر',
+    descEn: 'Soft cotton T-shirt for everyday wear.',
+    descAr: 'قميص قطني ناعم للاستخدام اليومي.',
+    categorySlug: 'fashion',
+    categoryEn: 'Fashion',
+    categoryAr: 'الأزياء',
+    unitEn: '1 Piece',
+    unitAr: 'قطعة واحدة',
+    priceSar: 59.0,
+    stockQty: 60,
+    status: 'available',
+    badgeColor: '#2563EB',
+    imageUrl: 'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=700&q=80',
+  },
+  {
+    id: 'PRD-010',
+    sku: 'ALF-GRC-301',
+    nameEn: 'Arabian Dates 1kg',
+    nameAr: 'تمور عربية ١ كجم',
+    descEn: 'One-kilogram pack of Arabian dates.',
+    descAr: 'عبوة تمور عربية بوزن كيلوغرام واحد.',
+    categorySlug: 'groceries',
+    categoryEn: 'Dates & Groceries',
+    categoryAr: 'التمور والبقالة',
+    unitEn: '1 kg Pack',
+    unitAr: 'عبوة ١ كجم',
+    priceSar: 35.0,
+    stockQty: 40,
+    status: 'available',
+    badgeColor: '#16845B',
+    imageUrl: 'https://images.unsplash.com/photo-1601493700631-2b16ec4b4716?auto=format&fit=crop&w=700&q=80',
+  },
+];
+
+export const SERVICE_ZONES = [
+  { id: 'abha', nameEn: 'Abha', nameAr: 'أبها', etaEn: '30–45 min', etaAr: '٣٠–٤٥ دقيقة', serviceable: true },
+  { id: 'khamis', nameEn: 'Khamis Mushait', nameAr: 'خميس مشيط', etaEn: '30–45 min', etaAr: '٣٠–٤٥ دقيقة', serviceable: true },
+  { id: 'sarat', nameEn: 'Sarat Abidah', nameAr: 'سراة عبيدة', etaEn: '35–45 min', etaAr: '٣٥–٤٥ دقيقة', serviceable: true },
+];

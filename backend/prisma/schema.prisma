@@ -1,0 +1,501 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum AdminRole {
+  SUPER_ADMIN
+  CATALOG_MANAGER
+  WAREHOUSE_MANAGER
+  VIEWER
+}
+
+enum Locale {
+  EN
+  AR
+}
+
+enum VatClass {
+  STANDARD
+  ZERO_RATED
+  EXEMPT
+}
+
+enum InventoryMovementType {
+  OPENING
+  RECEIPT
+  ADJUSTMENT
+  DAMAGE
+  TRANSFER_IN
+  TRANSFER_OUT
+}
+
+enum CustomerStatus {
+  ACTIVE
+  SUSPENDED
+}
+
+enum CustomerOrderStatus {
+  PENDING
+  CONFIRMED
+  PICKING
+  PACKED
+  DISPATCHED
+  DELIVERED
+  CANCELLED
+  REFUNDED
+}
+
+enum OrderPaymentMethod {
+  COD
+  ONLINE
+  APPLE_PAY
+}
+
+enum OrderPaymentStatus {
+  PENDING
+  PAID
+  FAILED
+  REFUNDED
+}
+
+enum MembershipTierCode {
+  SILVER
+  GOLD
+  PLATINUM
+  DIAMOND
+}
+
+enum MembershipStatus {
+  ACTIVE
+  SUSPENDED
+  EXPIRED
+}
+
+enum MembershipCardKind {
+  DIGITAL
+  PHYSICAL
+}
+
+enum LoyaltyRewardType {
+  DISCOUNT
+  FREE_PRODUCT
+}
+
+enum LoyaltyRedemptionStatus {
+  PENDING
+  COMPLETED
+  CANCELLED
+  REVERSED
+}
+
+enum LoyaltyTransactionType {
+  ORDER_EARN
+  REVIEW_EARN
+  REDEMPTION
+  ADMIN_CREDIT
+  ADMIN_DEBIT
+  REVERSAL
+}
+
+model AdminUser {
+  id           String     @id @default(uuid()) @db.Uuid
+  email        String     @unique
+  passwordHash String
+  displayName  String
+  role         AdminRole  @default(VIEWER)
+  active       Boolean    @default(true)
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+  auditLogs    AuditLog[]
+  movements    InventoryMovement[]
+  loyaltyTransactions LoyaltyTransaction[] @relation("LoyaltyAdminActor")
+
+  @@map("admin_users")
+}
+
+model Category {
+  id           String                @id @default(uuid()) @db.Uuid
+  slug         String                @unique
+  active       Boolean               @default(true)
+  sortOrder    Int                   @default(0)
+  parentId     String?               @db.Uuid
+  parent       Category?             @relation("CategoryTree", fields: [parentId], references: [id], onDelete: Restrict)
+  children     Category[]            @relation("CategoryTree")
+  translations CategoryTranslation[]
+  products     Product[]
+  createdAt    DateTime              @default(now())
+  updatedAt    DateTime              @updatedAt
+
+  @@index([parentId, sortOrder])
+  @@map("categories")
+}
+
+model CategoryTranslation {
+  id         String   @id @default(uuid()) @db.Uuid
+  categoryId String   @db.Uuid
+  locale     Locale
+  name       String   @db.VarChar(120)
+  category   Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@unique([categoryId, locale])
+  @@map("category_translations")
+}
+
+model Product {
+  id           String                @id @default(uuid()) @db.Uuid
+  sku          String                @unique @db.VarChar(64)
+  barcode      String                @unique @db.VarChar(64)
+  unit         String                @db.VarChar(40)
+  imageUrl     String?
+  vatClass     VatClass              @default(STANDARD)
+  vatRate      Decimal               @default(15) @db.Decimal(5, 2)
+  active       Boolean               @default(false)
+  categoryId   String                @db.Uuid
+  category     Category              @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  translations ProductTranslation[]
+  prices       ProductPrice[]
+  inventories  Inventory[]
+  orderItems   OrderItem[]
+  reviews      ProductReview[]
+  rewards      LoyaltyReward[]
+  createdAt    DateTime              @default(now())
+  updatedAt    DateTime              @updatedAt
+
+  @@index([categoryId, active])
+  @@index([active, createdAt])
+  @@map("products")
+}
+
+model Customer {
+  id              String           @id @default(uuid()) @db.Uuid
+  name            String           @db.VarChar(160)
+  email           String           @unique
+  phone           String           @unique @db.VarChar(32)
+  passwordHash    String
+  status          CustomerStatus   @default(ACTIVE)
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+  membershipCard  MembershipCard?
+  wallet          LoyaltyWallet?
+  orders           CustomerOrder[]
+  reviews          ProductReview[]
+  redemptions      LoyaltyRedemption[]
+
+  @@index([status, createdAt])
+  @@map("customers")
+}
+
+model ProductTranslation {
+  id          String   @id @default(uuid()) @db.Uuid
+  productId   String   @db.Uuid
+  locale      Locale
+  name        String   @db.VarChar(200)
+  description String?  @db.Text
+  product     Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([productId, locale])
+  @@map("product_translations")
+}
+
+model ProductPrice {
+  id         String   @id @default(uuid()) @db.Uuid
+  productId  String   @db.Uuid
+  amount     Decimal  @db.Decimal(10, 2)
+  currency   String   @default("SAR") @db.Char(3)
+  startsAt   DateTime @default(now())
+  endsAt     DateTime?
+  active     Boolean  @default(true)
+  createdAt  DateTime @default(now())
+  product    Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([productId, active, startsAt])
+  @@map("product_prices")
+}
+
+model Warehouse {
+  id          String      @id @default(uuid()) @db.Uuid
+  code        String      @unique @db.VarChar(32)
+  name        String      @db.VarChar(120)
+  active      Boolean     @default(true)
+  inventories Inventory[]
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  @@map("warehouses")
+}
+
+model Inventory {
+  id          String              @id @default(uuid()) @db.Uuid
+  productId   String              @db.Uuid
+  warehouseId String              @db.Uuid
+  onHand      Int                 @default(0)
+  reserved    Int                 @default(0)
+  damaged     Int                 @default(0)
+  product     Product             @relation(fields: [productId], references: [id], onDelete: Restrict)
+  warehouse   Warehouse           @relation(fields: [warehouseId], references: [id], onDelete: Restrict)
+  movements   InventoryMovement[]
+  orderItems  OrderItem[]
+  redemptions LoyaltyRedemption[]
+  updatedAt   DateTime            @updatedAt
+
+  @@unique([productId, warehouseId])
+  @@index([warehouseId, onHand])
+  @@map("inventory")
+}
+
+model InventoryMovement {
+  id          String                @id @default(uuid()) @db.Uuid
+  inventoryId String                @db.Uuid
+  type        InventoryMovementType
+  quantity    Int
+  beforeQty   Int
+  afterQty    Int
+  reason      String                @db.VarChar(500)
+  actorId     String?               @db.Uuid
+  createdAt   DateTime              @default(now())
+  inventory   Inventory             @relation(fields: [inventoryId], references: [id], onDelete: Restrict)
+  actor       AdminUser?            @relation(fields: [actorId], references: [id], onDelete: Restrict)
+
+  @@index([inventoryId, createdAt])
+  @@map("inventory_movements")
+}
+
+model CustomerOrder {
+  id             String                @id @default(uuid()) @db.Uuid
+  orderNumber    String                @unique @db.VarChar(40)
+  customerId     String                @db.Uuid
+  status         CustomerOrderStatus   @default(PENDING)
+  paymentMethod  OrderPaymentMethod
+  paymentStatus  OrderPaymentStatus    @default(PENDING)
+  currency       String                @default("SAR") @db.Char(3)
+  subtotal       Decimal               @db.Decimal(10, 2)
+  discount       Decimal               @default(0) @db.Decimal(10, 2)
+  deliveryFee    Decimal               @default(0) @db.Decimal(10, 2)
+  vatAmount      Decimal               @default(0) @db.Decimal(10, 2)
+  total          Decimal               @db.Decimal(10, 2)
+  deliveryAddress String               @db.VarChar(500)
+  paymentReference String?
+  idempotencyKey String                @unique @db.VarChar(120)
+  deliveredAt    DateTime?
+  cancelledAt    DateTime?
+  createdAt      DateTime              @default(now())
+  updatedAt      DateTime              @updatedAt
+  customer       Customer              @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  items          OrderItem[]
+  redemption     LoyaltyRedemption?
+  loyaltyTransactions LoyaltyTransaction[]
+
+  @@index([customerId, createdAt])
+  @@index([status, paymentStatus, createdAt])
+  @@map("customer_orders")
+}
+
+model OrderItem {
+  id             String        @id @default(uuid()) @db.Uuid
+  orderId        String        @db.Uuid
+  productId      String        @db.Uuid
+  inventoryId    String        @db.Uuid
+  sku            String        @db.VarChar(64)
+  productName    String        @db.VarChar(200)
+  quantity       Int
+  unitPrice      Decimal       @db.Decimal(10, 2)
+  createdAt      DateTime      @default(now())
+  order          CustomerOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product        Product       @relation(fields: [productId], references: [id], onDelete: Restrict)
+  inventory      Inventory     @relation(fields: [inventoryId], references: [id], onDelete: Restrict)
+  reviews        ProductReview[]
+
+  @@index([orderId])
+  @@index([productId, createdAt])
+  @@index([inventoryId])
+  @@map("order_items")
+}
+
+model MembershipTier {
+  id                  String              @id @default(uuid()) @db.Uuid
+  code                MembershipTierCode  @unique
+  nameEn              String              @db.VarChar(80)
+  nameAr              String              @db.VarChar(80)
+  color               String              @db.VarChar(7)
+  sortOrder           Int                 @default(0)
+  minimumLifetimeSpend Decimal            @default(0) @db.Decimal(10, 2)
+  minimumPoints       Int                 @default(0)
+  validityDays        Int?
+  benefitsEn          String              @default("") @db.Text
+  benefitsAr          String              @default("") @db.Text
+  active              Boolean             @default(false)
+  createdAt           DateTime            @default(now())
+  updatedAt           DateTime            @updatedAt
+  membershipCards     MembershipCard[]
+  eligibleRewards     LoyaltyReward[]     @relation("RewardTier")
+
+  @@index([active, sortOrder])
+  @@map("membership_tiers")
+}
+
+model MembershipCard {
+  id             String             @id @default(uuid()) @db.Uuid
+  customerId     String             @unique @db.Uuid
+  membershipId   String             @unique @db.VarChar(40)
+  serialNumber   String             @unique @db.VarChar(64)
+  barcodeNumber  String             @unique @db.VarChar(64)
+  tierId         String             @db.Uuid
+  status         MembershipStatus   @default(ACTIVE)
+  kind           MembershipCardKind @default(DIGITAL)
+  issuedAt       DateTime           @default(now())
+  expiresAt      DateTime?
+  physicalIssuedAt DateTime?
+  replacedAt     DateTime?
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
+  customer       Customer           @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  tier           MembershipTier     @relation(fields: [tierId], references: [id], onDelete: Restrict)
+
+  @@index([tierId, status])
+  @@index([status, expiresAt])
+  @@map("membership_cards")
+}
+
+model LoyaltyWallet {
+  id              String               @id @default(uuid()) @db.Uuid
+  customerId      String               @unique @db.Uuid
+  availablePoints Int                  @default(0)
+  totalEarned     Int                  @default(0)
+  totalRedeemed   Int                  @default(0)
+  lifetimeSpend   Decimal              @default(0) @db.Decimal(10, 2)
+  createdAt       DateTime             @default(now())
+  updatedAt       DateTime             @updatedAt
+  customer        Customer             @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  transactions    LoyaltyTransaction[]
+
+  @@index([availablePoints])
+  @@map("loyalty_wallets")
+}
+
+model LoyaltySettings {
+  id               String   @id @default("default") @db.VarChar(40)
+  spendAmount      Decimal  @default(10) @db.Decimal(10, 2)
+  pointsPerSpend   Int      @default(1)
+  reviewPoints     Int      @default(1)
+  currency         String   @default("SAR") @db.Char(3)
+  updatedAt        DateTime @updatedAt
+
+  @@map("loyalty_settings")
+}
+
+model LoyaltyReward {
+  id                       String              @id @default(uuid()) @db.Uuid
+  code                     String              @unique @db.VarChar(64)
+  type                     LoyaltyRewardType
+  nameEn                   String              @db.VarChar(160)
+  nameAr                   String              @db.VarChar(160)
+  descriptionEn            String              @default("") @db.Text
+  descriptionAr            String              @default("") @db.Text
+  pointsCost               Int
+  discountAmount           Decimal?            @db.Decimal(10, 2)
+  productId                String?             @db.Uuid
+  stockQuantity            Int?
+  reservedQuantity         Int                 @default(0)
+  perCustomerLimit         Int?
+  requiredTierId           String?             @db.Uuid
+  startsAt                 DateTime             @default(now())
+  endsAt                   DateTime?
+  active                   Boolean              @default(false)
+  createdAt                DateTime             @default(now())
+  updatedAt                DateTime             @updatedAt
+  product                  Product?             @relation(fields: [productId], references: [id], onDelete: Restrict)
+  requiredTier             MembershipTier?      @relation("RewardTier", fields: [requiredTierId], references: [id], onDelete: Restrict)
+  redemptions              LoyaltyRedemption[]
+
+  @@index([active, startsAt, endsAt])
+  @@index([type, active])
+  @@map("loyalty_rewards")
+}
+
+model LoyaltyRedemption {
+  id              String                  @id @default(uuid()) @db.Uuid
+  customerId      String                  @db.Uuid
+  rewardId        String                  @db.Uuid
+  orderId         String?                 @unique @db.Uuid
+  inventoryId     String?                 @db.Uuid
+  pointsSpent     Int
+  discountAmount  Decimal?                @db.Decimal(10, 2)
+  quantity        Int                     @default(1)
+  status          LoyaltyRedemptionStatus @default(PENDING)
+  idempotencyKey  String                  @unique @db.VarChar(120)
+  expiresAt       DateTime?
+  createdAt       DateTime                @default(now())
+  updatedAt       DateTime                @updatedAt
+  customer        Customer                @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  reward          LoyaltyReward           @relation(fields: [rewardId], references: [id], onDelete: Restrict)
+  order           CustomerOrder?          @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  inventory       Inventory?              @relation(fields: [inventoryId], references: [id], onDelete: Restrict)
+  transactions    LoyaltyTransaction[]
+
+  @@index([customerId, createdAt])
+  @@index([status, expiresAt])
+  @@index([inventoryId])
+  @@map("loyalty_redemptions")
+}
+
+model LoyaltyTransaction {
+  id              String                  @id @default(uuid()) @db.Uuid
+  walletId        String                  @db.Uuid
+  orderId         String?                 @db.Uuid
+  redemptionId    String?                 @db.Uuid
+  actorId         String?                 @db.Uuid
+  type            LoyaltyTransactionType
+  pointsDelta     Int
+  amountSar       Decimal?                @db.Decimal(10, 2)
+  reason          String                  @db.VarChar(500)
+  idempotencyKey  String?                 @unique @db.VarChar(120)
+  createdAt       DateTime                @default(now())
+  wallet          LoyaltyWallet           @relation(fields: [walletId], references: [id], onDelete: Restrict)
+  order           CustomerOrder?          @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  redemption      LoyaltyRedemption?      @relation(fields: [redemptionId], references: [id], onDelete: Restrict)
+  actor           AdminUser?              @relation("LoyaltyAdminActor", fields: [actorId], references: [id], onDelete: Restrict)
+
+  @@unique([orderId, type])
+  @@index([walletId, createdAt])
+  @@index([type, createdAt])
+  @@map("loyalty_transactions")
+}
+
+model ProductReview {
+  id             String    @id @default(uuid()) @db.Uuid
+  customerId     String    @db.Uuid
+  productId      String    @db.Uuid
+  orderItemId    String    @db.Uuid
+  rating         Int
+  body           String    @db.VarChar(2000)
+  createdAt      DateTime  @default(now())
+  customer       Customer  @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  product        Product   @relation(fields: [productId], references: [id], onDelete: Restrict)
+  orderItem      OrderItem @relation(fields: [orderItemId], references: [id], onDelete: Restrict)
+
+  @@unique([customerId, orderItemId])
+  @@index([productId, createdAt])
+  @@map("product_reviews")
+}
+
+model AuditLog {
+  id         String    @id @default(uuid()) @db.Uuid
+  actorId    String    @db.Uuid
+  action     String    @db.VarChar(80)
+  entityType String    @db.VarChar(80)
+  entityId   String    @db.VarChar(80)
+  beforeData Json?
+  afterData  Json?
+  reason     String?   @db.VarChar(500)
+  createdAt  DateTime  @default(now())
+  actor      AdminUser @relation(fields: [actorId], references: [id], onDelete: Restrict)
+
+  @@index([entityType, entityId, createdAt])
+  @@index([actorId, createdAt])
+  @@map("audit_logs")
+}

@@ -1,0 +1,13 @@
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+node_modules/
+.expo/
+.next/
+dist/
+coverage/
+.azure/.preview-temp/
+*.tsbuildinfo

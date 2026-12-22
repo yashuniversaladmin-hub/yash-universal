@@ -1,0 +1,14 @@
+{
+  "expo": {
+    "name": "Yash Universal Warehouse",
+    "slug": "yash-universal-warehouse",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "yash-warehouse",
+    "userInterfaceStyle": "light",
+    "plugins": [
+      "expo-router",
+      "expo-asset"
+    ]
+  }
+}

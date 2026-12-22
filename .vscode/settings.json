@@ -1,0 +1,8 @@
+{
+  "terminal.integrated.profiles.windows": {
+    "Yash Universal Command Prompt": {
+      "path": "${env:windir}\\System32\\cmd.exe"
+    }
+  },
+  "terminal.integrated.defaultProfile.windows": "Yash Universal Command Prompt"
+}

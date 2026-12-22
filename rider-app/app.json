@@ -1,0 +1,14 @@
+{
+  "expo": {
+    "name": "Yash Universal Rider",
+    "slug": "yash-universal-rider",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "yash-rider",
+    "userInterfaceStyle": "light",
+    "plugins": [
+      "expo-router",
+      "expo-asset"
+    ]
+  }
+}

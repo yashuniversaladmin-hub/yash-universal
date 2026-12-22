@@ -1,0 +1,69 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Debug NestJS Backend",
+      "type": "pwa-node",
+      "request": "launch",
+      "cwd": "${workspaceFolder}/backend",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "node_modules/@nestjs/cli/bin/nest.js",
+        "start",
+        "--debug",
+        "--watch"
+      ],
+      "sourceMaps": true,
+      "autoAttachChildProcesses": true,
+      "smartStep": true,
+      "skipFiles": [
+        "<node_internals>/**"
+      ],
+      "console": "integratedTerminal",
+      "preLaunchTask": "Check PostgreSQL at localhost:5433"
+    },
+    {
+      "name": "Debug Customer Website",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "npm.cmd run dev",
+      "cwd": "${workspaceFolder}/customer-website",
+      "serverReadyAction": {
+        "pattern": "- Local:.+(https?://.+)",
+        "uriFormat": "%s",
+        "action": "debugWithChrome"
+      }
+    },
+    {
+      "name": "Debug Admin Dashboard",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "npm.cmd run dev",
+      "cwd": "${workspaceFolder}/admin-dashboard",
+      "serverReadyAction": {
+        "pattern": "- Local:.+(https?://.+)",
+        "uriFormat": "%s",
+        "action": "debugWithChrome"
+      }
+    }
+  ],
+  "compounds": [
+    {
+      "name": "Debug Backend + Admin",
+      "configurations": [
+        "Debug NestJS Backend",
+        "Debug Admin Dashboard"
+      ],
+      "stopAll": true
+    },
+    {
+      "name": "Debug Backend + Both Websites",
+      "configurations": [
+        "Debug NestJS Backend",
+        "Debug Customer Website",
+        "Debug Admin Dashboard"
+      ],
+      "stopAll": true
+    }
+  ]
+}
