@@ -1,40 +1,64 @@
+import { useCallback, useEffect, useRef } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { StatusBar } from 'expo-status-bar';
+import { ResizeMode, Video } from 'expo-av';
 import { useRouter } from 'expo-router';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { COLORS } from '../src/theme';
 
 export default function SplashScreen() {
   const router = useRouter();
+  const hasOpenedHome = useRef(false);
+
+  const openHome = useCallback(() => {
+    if (hasOpenedHome.current) return;
+    hasOpenedHome.current = true;
+    router.replace('/(tabs)/home');
+  }, [router]);
+
+  useEffect(() => {
+    const timer = setTimeout(openHome, 12000);
+    return () => clearTimeout(timer);
+  }, [openHome]);
 
   return (
-    <SafeAreaView style={styles.container}>
-      <View style={styles.logoBox}>
-        <Text style={styles.logoLetter}>Y</Text>
-      </View>
-      <Text style={styles.title}>YASH UNIVERSAL</Text>
-      <Text style={styles.subtitle}>CA-01 Splash • Daily Essentials (Abha • Khamis Mushait • Sarat Abidah)</Text>
-
-      <View style={styles.actions}>
-        <TouchableOpacity style={styles.primaryBtn} onPress={() => router.replace('/flow/02-language')}>
-          <Text style={styles.primaryBtnText}>Start Journey (Language → Login → Shop)</Text>
-        </TouchableOpacity>
-        <TouchableOpacity style={styles.secondaryBtn} onPress={() => router.replace('/(tabs)/home')}>
-          <Text style={styles.secondaryBtnText}>Skip to Home (CA-08)</Text>
-        </TouchableOpacity>
-      </View>
-    </SafeAreaView>
+    <View style={styles.container}>
+      <StatusBar hidden />
+      <Video
+        source={require('../assets/yash-universal-intro.mp4')}
+        style={StyleSheet.absoluteFill}
+        resizeMode={ResizeMode.COVER}
+        shouldPlay
+        isMuted
+        isLooping={false}
+        useNativeControls={false}
+        onPlaybackStatusUpdate={(status) => {
+          if (status.isLoaded && status.didJustFinish) openHome();
+        }}
+        onError={openHome}
+      />
+      <TouchableOpacity
+        style={styles.skipBtn}
+        onPress={openHome}
+        accessibilityRole="button"
+        accessibilityLabel="Skip intro video"
+      >
+        <Text style={styles.skipText}>Skip</Text>
+      </TouchableOpacity>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: COLORS.primary, alignItems: 'center', justifyContent: 'center', padding: 24 },
-  logoBox: { width: 72, height: 72, borderRadius: 16, backgroundColor: COLORS.action, alignItems: 'center', justifyContent: 'center', marginBottom: 16 },
-  logoLetter: { color: '#FFF', fontSize: 36, fontWeight: '800' },
-  title: { color: '#FFF', fontSize: 24, fontWeight: '800', letterSpacing: 1 },
-  subtitle: { color: '#CBD5E1', fontSize: 12, textAlign: 'center', marginTop: 8, marginBottom: 32 },
-  actions: { width: '100%', gap: 12 },
-  primaryBtn: { backgroundColor: COLORS.action, padding: 14, borderRadius: 12, alignItems: 'center' },
-  primaryBtnText: { color: '#FFF', fontWeight: '700', fontSize: 14 },
-  secondaryBtn: { backgroundColor: 'rgba(255,255,255,0.12)', padding: 14, borderRadius: 12, alignItems: 'center' },
-  secondaryBtnText: { color: '#FFF', fontWeight: '600', fontSize: 14 },
+  container: { flex: 1, backgroundColor: '#000', alignItems: 'center', justifyContent: 'center' },
+  skipBtn: {
+    position: 'absolute',
+    right: 20,
+    bottom: 32,
+    backgroundColor: 'rgba(16, 43, 77, 0.78)',
+    borderColor: 'rgba(255, 255, 255, 0.35)',
+    borderWidth: 1,
+    borderRadius: 999,
+    paddingHorizontal: 18,
+    paddingVertical: 10,
+  },
+  skipText: { color: '#FFFFFF', fontSize: 13, fontWeight: '700' },
 });

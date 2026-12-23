@@ -54,6 +54,146 @@ type HistoryEntry = {
 type LeaderboardEntry = { rank: number; displayName: string; points: number; tier: string };
 type ProgramSettings = { spendAmount: string; pointsPerSpend: number; reviewPoints: number; currency: string };
 type Tier = { id: string; code: string; nameEn: string; nameAr: string; color: string; benefitsEn: string; benefitsAr: string };
+type PreviewTier = 'VIP' | 'GOLD' | 'SILVER';
+
+const previewCardDesigns: Record<PreviewTier, {
+  label: string;
+  nameAr: string;
+  accent: string;
+  buttonText: string;
+  ink: string;
+  background: string;
+}> = {
+  VIP: {
+    label: 'VIP',
+    nameAr: 'كبار الشخصيات',
+    accent: '#F3D27B',
+    buttonText: '#2A1D45',
+    ink: '#FFFFFF',
+    background: 'radial-gradient(circle at 82% 18%, rgb(243 210 123 / 30%), transparent 28%), linear-gradient(135deg, #111126 0%, #30224F 54%, #111126 100%)',
+  },
+  GOLD: {
+    label: 'Gold',
+    nameAr: 'ذهبي',
+    accent: '#725318',
+    buttonText: '#5A3F0D',
+    ink: '#302411',
+    background: 'radial-gradient(circle at 82% 18%, rgb(255 255 255 / 54%), transparent 26%), linear-gradient(135deg, #E9C66F 0%, #F8E7B2 48%, #C69A3A 100%)',
+  },
+  SILVER: {
+    label: 'Silver',
+    nameAr: 'فضي',
+    accent: '#35516C',
+    buttonText: '#1F3A56',
+    ink: '#172B40',
+    background: 'radial-gradient(circle at 82% 18%, rgb(255 255 255 / 90%), transparent 28%), linear-gradient(135deg, #F8FAFC 0%, #CFD8E3 48%, #EDF2F7 100%)',
+  },
+};
+
+function MembershipDesignPreview({ ar }: { ar: boolean }) {
+  const [selectedTier, setSelectedTier] = useState<PreviewTier>('VIP');
+  const design = previewCardDesigns[selectedTier];
+  const tierNames: PreviewTier[] = ['VIP', 'GOLD', 'SILVER'];
+
+  return (
+    <section className="grid gap-7 overflow-hidden rounded-3xl border border-[#D8E0EA] bg-white p-5 shadow-sm md:grid-cols-[minmax(0,0.85fr)_minmax(340px,1.15fr)] md:p-8">
+      <div className="flex flex-col justify-center">
+        <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#2563EB]">
+          {ar ? 'معاينة تصميم البطاقة' : 'MEMBERSHIP CARD PREVIEW'}
+        </p>
+        <h2 className="mt-2 text-2xl font-bold text-[#17365D]">
+          {ar ? 'اختر تصميمك المفضل' : 'Choose your favourite card'}
+        </h2>
+        <p className="mt-2 max-w-md text-sm leading-6 text-[#5B6573]">
+          {ar
+            ? 'اختر فئة لمشاهدة معاينة منفصلة لتصميم البطاقة.'
+            : 'Select a tier to preview its individual premium card design.'}
+        </p>
+
+        <div className="mt-6 grid grid-cols-3 gap-2" role="group" aria-label={ar ? 'فئة البطاقة' : 'Card tier'}>
+          {tierNames.map((tier) => {
+            const option = previewCardDesigns[tier];
+            const selected = selectedTier === tier;
+            return (
+              <button
+                key={tier}
+                type="button"
+                aria-pressed={selected}
+                aria-controls="membership-card-preview"
+                onClick={() => setSelectedTier(tier)}
+                className={`rounded-xl border px-3 py-3 text-sm font-bold transition duration-200 hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB] ${
+                  selected
+                    ? 'border-[#2563EB] bg-blue-50 text-[#17365D] shadow-sm'
+                    : 'border-[#D8E0EA] bg-white text-[#5B6573] hover:border-[#9CB7D8]'
+                }`}
+              >
+                <span className="inline-flex items-center justify-center gap-1.5" style={{ color: option.buttonText }}>
+                  <span aria-hidden="true" className="h-2.5 w-2.5 rounded-full border border-black/15" style={{ backgroundColor: option.accent }} />
+                  {ar ? option.nameAr : option.label}
+                </span>
+                {selected && <span className="mt-1 block text-[10px] font-semibold uppercase tracking-wide text-[#2563EB]">{ar ? 'محدد' : 'Selected'}</span>}
+              </button>
+            );
+          })}
+        </div>
+
+        <p className="mt-4 text-xs leading-5 text-[#5B6573]">
+          {ar
+            ? 'هذه معاينة للتصميم فقط. تُحدد عضويتك الفعلية من حسابك.'
+            : 'Design preview only. Your actual membership tier is assigned to your account.'}
+        </p>
+      </div>
+
+      <article
+        key={selectedTier}
+        id="membership-card-preview"
+        aria-label={`${ar ? previewCardDesigns[selectedTier].nameAr : design.label} ${ar ? 'معاينة البطاقة' : 'card preview'}`}
+        className="membership-preview-card relative isolate flex aspect-[1.58] min-h-[260px] w-full self-center flex-col justify-between overflow-hidden rounded-[26px] border p-6 shadow-2xl sm:min-h-[300px] sm:p-8"
+        style={{ color: design.ink, background: design.background, borderColor: `${design.accent}88` }}
+      >
+        <span aria-hidden="true" className="pointer-events-none absolute -right-14 -top-20 h-56 w-56 rounded-full border opacity-30" style={{ borderColor: design.accent }} />
+        <span aria-hidden="true" className="pointer-events-none absolute -right-2 -top-8 h-36 w-36 rounded-full border opacity-25" style={{ borderColor: design.accent }} />
+        <div className="relative flex items-start justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <span className="grid h-11 w-11 place-items-center rounded-xl border text-sm font-black tracking-tight" style={{ color: design.accent, borderColor: `${design.accent}88`, backgroundColor: 'rgb(255 255 255 / 14%)' }}>
+              YU
+            </span>
+            <div>
+              <p className="text-xs font-black tracking-[0.16em]">YASH UNIVERSAL</p>
+              <p className="mt-1 text-[10px] uppercase tracking-[0.2em] opacity-75">{ar ? 'عضوية مميزة' : 'PREMIUM MEMBERSHIP'}</p>
+            </div>
+          </div>
+          <span className="rounded-full border px-3 py-1 text-xs font-extrabold uppercase tracking-wider" style={{ color: design.accent, borderColor: `${design.accent}99`, backgroundColor: 'rgb(255 255 255 / 12%)' }}>
+            {ar ? previewCardDesigns[selectedTier].nameAr : design.label}
+          </span>
+        </div>
+
+        <div className="relative mt-8">
+          <div className="mb-5 flex h-10 w-12 items-center justify-center rounded-lg border" style={{ borderColor: `${design.accent}88`, backgroundColor: 'rgb(255 255 255 / 17%)' }}>
+            <span aria-hidden="true" className="h-5 w-7 rounded border" style={{ borderColor: `${design.accent}bb`, background: `linear-gradient(90deg, transparent 31%, ${design.accent}88 32%, transparent 36%, transparent 64%, ${design.accent}88 65%, transparent 69%)` }} />
+          </div>
+          <p className="text-[10px] font-semibold uppercase tracking-[0.24em] opacity-70">{ar ? 'بطاقة عضوية رقمية' : 'DIGITAL MEMBERSHIP CARD'}</p>
+          <p className="mt-2 text-xl font-bold tracking-[0.12em] sm:text-2xl">{ar ? 'عضو ياش' : 'YASH MEMBER'}</p>
+        </div>
+
+        <div className="relative mt-6 flex items-end justify-between gap-3 border-t pt-4" style={{ borderColor: `${design.accent}66` }}>
+          <p className="text-[10px] font-semibold uppercase tracking-[0.16em] opacity-75">{ar ? 'معاينة التصميم' : 'CARD DESIGN PREVIEW'}</p>
+          <span aria-hidden="true" className="text-2xl" style={{ color: design.accent }}>✦</span>
+        </div>
+      </article>
+      <style jsx>{`
+        @keyframes membership-card-in {
+          from { opacity: 0; transform: translateY(10px) scale(.985); }
+          to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .membership-preview-card { animation: membership-card-in 320ms cubic-bezier(.2,.8,.2,1) both; }
+        @media (prefers-reduced-motion: reduce) {
+          .membership-preview-card { animation: none !important; }
+        }
+      `}</style>
+    </section>
+  );
+}
 
 export default function MembershipPage() {
   const { lang, customer, membership, refreshCustomer } = useStore();
@@ -69,6 +209,7 @@ export default function MembershipPage() {
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [busyReward, setBusyReward] = useState('');
+  const [busyRedemption, setBusyRedemption] = useState('');
 
   const loadMembership = useCallback(async () => {
     if (!customer) return;
@@ -104,10 +245,14 @@ export default function MembershipPage() {
     setError('');
     setNotice('');
     setBusyReward(reward.id);
+    const requestKey =
+      typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+        ? crypto.randomUUID()
+        : `web-${Date.now()}-${Math.random().toString(36).slice(2, 18)}`;
     try {
       await customerPost('/loyalty/redeem', {
         rewardId: reward.id,
-        idempotencyKey: crypto.randomUUID(),
+        idempotencyKey: requestKey,
       });
       await Promise.all([loadMembership(), refreshCustomer()]);
       setNotice(ar ? 'تم تأكيد الاستبدال من الخادم.' : 'Redemption confirmed by the server.');
@@ -121,12 +266,15 @@ export default function MembershipPage() {
   const cancelRedemption = async (id: string) => {
     setError('');
     setNotice('');
+    setBusyRedemption(id);
     try {
       await customerPost(`/loyalty/redemptions/${id}/cancel`, {});
       await Promise.all([loadMembership(), refreshCustomer()]);
       setNotice(ar ? 'تم إلغاء الاستبدال وإعادة النقاط.' : 'Redemption cancelled and points returned.');
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : 'Unable to cancel this redemption.');
+    } finally {
+      setBusyRedemption('');
     }
   };
 
@@ -140,15 +288,25 @@ export default function MembershipPage() {
 
   if (!customer) {
     return (
-      <section className="mx-auto max-w-xl rounded-2xl border border-[#D8E0EA] bg-white p-8 text-center">
-        <h1 className="text-2xl font-bold text-[#17365D]">{ar ? 'العضوية والمكافآت' : 'Membership & Rewards'}</h1>
-        <p className="mt-3 text-sm text-[#5B6573]">
-          {ar ? 'سجّل الدخول أو أنشئ حساباً للحصول على بطاقة العضوية والنقاط.' : 'Sign in or create an account to access your digital membership card and points.'}
-        </p>
-        <Link href="/login" className="mt-5 inline-block rounded-lg bg-[#2563EB] px-5 py-2.5 text-sm font-semibold text-white">
-          {ar ? 'تسجيل الدخول' : 'Sign in'}
-        </Link>
-      </section>
+      <div className="page-enter mx-auto max-w-5xl space-y-6">
+        <header className="hero-panel rounded-3xl p-6 text-white sm:p-8">
+          <p className="text-xs font-bold uppercase tracking-[0.2em] text-blue-200">YASH UNIVERSAL</p>
+          <h1 className="mt-2 text-3xl font-bold">{ar ? 'العضوية والمكافآت' : 'Membership & Rewards'}</h1>
+          <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-200">
+            {ar ? 'شاهد تصاميم بطاقات العضوية واختر معاينتك المفضلة.' : 'Explore our membership card designs and preview your favourite.'}
+          </p>
+        </header>
+        <MembershipDesignPreview ar={ar} />
+        <section className="rounded-2xl border border-[#D8E0EA] bg-white p-6 text-center shadow-sm">
+          <h2 className="text-lg font-bold text-[#17365D]">{ar ? 'جاهز للانضمام؟' : 'Ready to join?'}</h2>
+          <p className="mt-2 text-sm text-[#5B6573]">
+            {ar ? 'سجّل الدخول أو أنشئ حساباً لعرض بطاقة عضويتك الفعلية والنقاط.' : 'Sign in or create an account to view your issued membership card and points.'}
+          </p>
+          <Link href="/login" className="mt-5 inline-block rounded-xl bg-[#2563EB] px-5 py-3 text-sm font-semibold text-white transition hover:bg-blue-700">
+            {ar ? 'تسجيل الدخول' : 'Sign in'}
+          </Link>
+        </section>
+      </div>
     );
   }
 
@@ -167,6 +325,8 @@ export default function MembershipPage() {
           {ar ? `نقاطك المتاحة: ${points}` : `Available points: ${points}`}
         </div>
       </header>
+
+      <MembershipDesignPreview ar={ar} />
 
       <nav className="flex flex-wrap gap-2" aria-label={ar ? 'أقسام العضوية' : 'Membership sections'}>
         {tabs.map((tab) => (
@@ -275,7 +435,17 @@ export default function MembershipPage() {
                     <td className="p-3">
                       {entry.reason}
                       {entry.order && <span className="block font-mono text-xs text-[#5B6573]">{entry.order.orderNumber}</span>}
-                      {pendingRedemptionId && <button onClick={() => void cancelRedemption(pendingRedemptionId)} className="mt-1 block text-xs font-semibold text-[#C43D3D]">{ar ? 'إلغاء الاستبدال' : 'Cancel redemption'}</button>}
+                      {pendingRedemptionId && (
+                        <button
+                          disabled={busyRedemption === pendingRedemptionId}
+                          onClick={() => void cancelRedemption(pendingRedemptionId)}
+                          className="mt-1 block text-xs font-semibold text-[#C43D3D] disabled:opacity-50"
+                        >
+                          {busyRedemption === pendingRedemptionId
+                            ? (ar ? 'جارٍ الإلغاء...' : 'Cancelling…')
+                            : (ar ? 'إلغاء الاستبدال' : 'Cancel redemption')}
+                        </button>
+                      )}
                     </td>
                     <td className={`p-3 text-end font-semibold ${entry.pointsDelta >= 0 ? 'text-[#16845B]' : 'text-[#C43D3D]'}`}>{entry.pointsDelta > 0 ? '+' : ''}{entry.pointsDelta}</td>
                   </tr>
@@ -310,7 +480,7 @@ export default function MembershipPage() {
             </article>
             <article className="rounded-xl border border-[#D8E0EA] bg-white p-5">
               <h2 className="font-bold text-[#17365D]">{ar ? 'نقاط التقييم' : 'Review points'}</h2>
-              <p className="mt-2 text-sm text-[#5B6573]">{settings ? (ar ? `${settings.reviewPoints} نقطة للتقييم المؤهل.` : `${settings.reviewPoints} point(s) for an eligible verified-purchase review.`) : 'Loading…'}</p>
+              <p className="mt-2 text-sm text-[#5B6573]">{settings ? (ar ? `${settings.reviewPoints} نقطة للتقييم المؤهل.` : `${settings.reviewPoints} point(s) for an eligible verified-purchase review.`) : (ar ? 'جارٍ التحميل...' : 'Loading…')}</p>
             </article>
           </div>
           <div className="grid gap-4 md:grid-cols-2">

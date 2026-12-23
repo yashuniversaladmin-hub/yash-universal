@@ -27,9 +27,14 @@ export default function CheckoutPage() {
   const discount = selectedReward?.discountAmount ? Number(selectedReward.discountAmount) : 0;
 
   useEffect(() => {
-    if (!customer) return;
+    if (!customer) {
+      setRedemptions([]);
+      return;
+    }
+    let active = true;
     customerGet<LoyaltyHistoryEntry[]>('/loyalty/history')
       .then((history) => {
+        if (!active) return;
         const now = Date.now();
         const available = history
           .map((entry) => entry.redemption)
@@ -41,9 +46,15 @@ export default function CheckoutPage() {
             (!entry.expiresAt || new Date(entry.expiresAt).getTime() > now),
           ));
         setRedemptions(available);
+        if (selectedRedemptionId && !available.some((entry) => entry.id === selectedRedemptionId)) {
+          setSelectedRedemptionId(null);
+        }
       })
-      .catch((reason: unknown) => setLoadError(reason instanceof Error ? reason.message : 'Unable to load your reward redemptions.'));
-  }, [customer]);
+      .catch((reason: unknown) => {
+        if (active) setLoadError(reason instanceof Error ? reason.message : 'Unable to load your reward redemptions.');
+      });
+    return () => { active = false; };
+  }, [customer, selectedRedemptionId, setSelectedRedemptionId]);
 
   return (
     <div className="max-w-3xl mx-auto space-y-6">
@@ -85,12 +96,21 @@ export default function CheckoutPage() {
           <span>{ar ? 'الإجمالي النهائي' : 'Final total'}</span>
           <span>{ar ? 'يحسب عند إرسال الطلب' : 'Calculated on order submission'}</span>
         </div>
-        <Link
-          href="/payment"
-          className="block text-center rounded-lg bg-[#2563EB] text-white py-2.5 font-semibold mt-4 hover:bg-blue-700"
-        >
-          {ar ? 'المتابعة للدفع' : 'Continue to Payment'}
-        </Link>
+        {cart.length === 0 ? (
+          <div className="mt-4 space-y-3 rounded-lg border border-amber-200 bg-amber-50 p-4 text-center text-xs text-[#B7791F]">
+            <p>{ar ? 'سلة التسوق فارغة. أضف منتجات قبل المتابعة للدفع.' : 'Your cart is empty. Add items before proceeding to payment.'}</p>
+            <Link href="/products" className="inline-block rounded-lg bg-[#2563EB] px-4 py-2 font-semibold text-white">
+              {ar ? 'تصفح المنتجات' : 'Browse Products'}
+            </Link>
+          </div>
+        ) : (
+          <Link
+            href="/payment"
+            className="block text-center rounded-lg bg-[#2563EB] text-white py-2.5 font-semibold mt-4 hover:bg-blue-700"
+          >
+            {ar ? 'المتابعة للدفع' : 'Continue to Payment'}
+          </Link>
+        )}
       </div>
     </div>
   );

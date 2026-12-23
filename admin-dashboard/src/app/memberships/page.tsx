@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { BrowserMultiFormatReader, IScannerControls } from '@zxing/browser';
-import { API_BASE_URL, apiGet, apiPost } from '@/lib/api';
+import { apiGet, apiPost } from '@/lib/api';
 
 type Tab = 'overview' | 'members' | 'tiers' | 'rewards' | 'redemptions' | 'transactions';
 type Member = {
@@ -194,7 +194,7 @@ export default function MembershipsAdminPage() {
 
   useEffect(() => () => { scannerRef.current?.stop(); }, []);
 
-  const mutate = async (action: () => Promise<unknown>, message: string) => {
+  const mutate = async (action: () => Promise<unknown>, message: string): Promise<boolean> => {
     setBusy(true);
     setError('');
     setNotice('');
@@ -202,8 +202,10 @@ export default function MembershipsAdminPage() {
       await action();
       setNotice(message);
       await load();
+      return true;
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : 'The action failed.');
+      return false;
     } finally {
       setBusy(false);
     }
@@ -263,15 +265,17 @@ export default function MembershipsAdminPage() {
       requiredTierId: rewardForm.requiredTierId || null,
       active: rewardForm.active,
     };
-    await mutate(
+    const ok = await mutate(
       () => rewardForm.id ? apiPost(`/admin/loyalty/rewards/${rewardForm.id}`, body) : apiPost('/admin/loyalty/rewards', body),
       rewardForm.id ? 'Reward updated.' : 'Reward created.',
     );
-    setRewardForm({
-      id: '', code: '', type: 'DISCOUNT', nameEn: '', nameAr: '', pointsCost: '',
-      discountAmount: '', productId: '', stockQuantity: '', perCustomerLimit: '',
-      requiredTierId: '', active: false,
-    });
+    if (ok) {
+      setRewardForm({
+        id: '', code: '', type: 'DISCOUNT', nameEn: '', nameAr: '', pointsCost: '',
+        discountAmount: '', productId: '', stockQuantity: '', perCustomerLimit: '',
+        requiredTierId: '', active: false,
+      });
+    }
   };
 
   const canConfigure = identity?.role === 'SUPER_ADMIN';
@@ -349,8 +353,8 @@ export default function MembershipsAdminPage() {
             </form>
             <form className="flex gap-2" onSubmit={(event) => {
               event.preventDefault();
-              void mutate(() => apiPost('/admin/memberships', { customerId: createCustomerId }), 'Membership created.');
-              setCreateCustomerId('');
+              void mutate(() => apiPost('/admin/memberships', { customerId: createCustomerId }), 'Membership created.')
+                .then((ok) => { if (ok) setCreateCustomerId(''); });
             }}>
               <input value={createCustomerId} onChange={(event) => setCreateCustomerId(event.target.value)} placeholder="Existing customer UUID" className="min-w-0 flex-1 rounded-lg border border-[#D8E0EA] bg-white px-3 py-2 text-sm" />
               <button disabled={!canManageMembers || busy} className="rounded-lg bg-[#16845B] px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">Issue card</button>
@@ -409,7 +413,12 @@ export default function MembershipsAdminPage() {
                     reason,
                   }),
                   'Points adjustment recorded in the ledger.',
-                );
+                ).then((ok) => {
+                  if (ok) {
+                    setAdjustmentKey('');
+                    setPointDelta('');
+                  }
+                });
               }}>
                 <h2 className="font-bold text-[#17365D]">Manual points adjustment</h2>
                 <p className="text-xs text-[#5B6573]">Super Admin only. Every adjustment requires an audit reason.</p>
@@ -486,7 +495,22 @@ export default function MembershipsAdminPage() {
               <select value={rewardForm.requiredTierId} onChange={(event) => setRewardForm((form) => ({ ...form, requiredTierId: event.target.value }))} className="rounded-lg border border-[#D8E0EA] bg-white px-3 py-2 text-sm"><option value="">Any membership tier</option>{tiers.map((tier) => <option key={tier.id} value={tier.id}>{tier.nameEn}</option>)}</select>
             </div>
             <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={rewardForm.active} onChange={(event) => setRewardForm((form) => ({ ...form, active: event.target.checked }))} />Active</label>
-            <button disabled={!canConfigure || busy} className="rounded-lg bg-[#16845B] px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">{rewardForm.id ? 'Save reward' : 'Create reward'}</button>
+            <div className="flex gap-2">
+              <button disabled={!canConfigure || busy} className="rounded-lg bg-[#16845B] px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">{rewardForm.id ? 'Save reward' : 'Create reward'}</button>
+              {rewardForm.id && (
+                <button
+                  type="button"
+                  onClick={() => setRewardForm({
+                    id: '', code: '', type: 'DISCOUNT', nameEn: '', nameAr: '', pointsCost: '',
+                    discountAmount: '', productId: '', stockQuantity: '', perCustomerLimit: '',
+                    requiredTierId: '', active: false,
+                  })}
+                  className="rounded-lg border border-[#D8E0EA] px-4 py-2 text-sm font-semibold text-[#5B6573]"
+                >
+                  Cancel edit
+                </button>
+              )}
+            </div>
           </form>
           <div className="space-y-2">
             {rewards.map((reward) => (

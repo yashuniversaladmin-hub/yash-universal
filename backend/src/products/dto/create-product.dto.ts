@@ -9,7 +9,6 @@ import {
   IsNumber,
   IsOptional,
   IsString,
-  IsUUID,
   Matches,
   Max,
   MaxLength,
@@ -19,10 +18,11 @@ import {
 } from 'class-validator';
 import { VatClass } from '@prisma/client';
 import { TranslationDto } from '../../shared/translation.dto';
+import { IsPgUuid } from '../../shared/uuid.validation';
 
 export class OpeningInventoryDto {
   @ApiProperty({ format: 'uuid' })
-  @IsUUID()
+  @IsPgUuid()
   warehouseId!: string;
 
   @ApiProperty({ minimum: 0 })
@@ -53,7 +53,7 @@ export class CreateProductDto {
   barcode!: string;
 
   @ApiProperty({ format: 'uuid' })
-  @IsUUID()
+  @IsPgUuid()
   categoryId!: string;
 
   @ApiProperty({ example: '2 L Bottle' })

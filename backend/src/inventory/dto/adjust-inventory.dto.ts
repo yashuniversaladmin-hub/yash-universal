@@ -1,14 +1,15 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
-import { IsInt, IsString, IsUUID, Max, Min, MinLength, MaxLength, NotEquals } from 'class-validator';
+import { IsInt, IsString, Max, Min, MinLength, MaxLength, NotEquals } from 'class-validator';
+import { IsPgUuid } from '../../shared/uuid.validation';
 
 export class AdjustInventoryDto {
   @ApiProperty({ format: 'uuid' })
-  @IsUUID()
+  @IsPgUuid()
   productId!: string;
 
   @ApiProperty({ format: 'uuid' })
-  @IsUUID()
+  @IsPgUuid()
   warehouseId!: string;
 
   @ApiProperty({ example: 12, description: 'Signed quantity delta; cannot reduce sellable stock below zero.' })

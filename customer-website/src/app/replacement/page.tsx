@@ -25,6 +25,12 @@ export default function ReplacementPage() {
         <span>{ar ? 'موافقة العميل مطلوبة لاستبدال منتج' : 'Customer Approval Required for Substitution'}</span>
       </div>
 
+      <div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-medium text-[#B7791F]">
+        {ar
+          ? 'معاينة لواجهة موافقة البدائل فقط — لا يتم تعديل أي طلب فعلي على الخادم.'
+          : 'UI workflow preview only — no live order is connected or updated on the server.'}
+      </div>
+
       <p className="text-xs text-[#5B6573]">
         {ar
           ? 'لن يتم استبدال أي منتج غير متوفر دون موافقتك الصريحة.'
@@ -64,21 +70,19 @@ export default function ReplacementPage() {
       ) : replacementDecision === 'timeout' ? (
         <div className="flex items-center gap-2 text-sm font-semibold text-[#B7791F]">
           <AlertTriangle className="w-4 h-4" />
-          {ar
-            ? 'انتهت مهلة الموافقة. تم إزالة البديل، ويمكنك مراجعة الطلب.'
-            : 'Approval timed out. The suggested substitute was not applied; review the updated order.'}
+          {ar ? 'معاينة: انتهت مهلة الموافقة (لن يتم تطبيق البديل).' : 'Preview: Approval timed out (substitute not applied).'}
         </div>
       ) : (
         <div className="flex items-center gap-2 text-sm font-semibold">
           {replacementDecision === 'approved' ? (
             <span className="text-[#16845B] flex items-center gap-2">
               <CheckCircle2 className="w-4 h-4" />
-              {ar ? 'تمت الموافقة على البديل وتحديث الطلب.' : 'Substitute approved and order updated.'}
+              {ar ? 'معاينة محلية: تمت الموافقة على البديل (لم يتغير أي طلب).' : 'Local preview: substitute approved (no live order updated).'}
             </span>
           ) : (
             <span className="text-[#C43D3D] flex items-center gap-2">
               <XCircle className="w-4 h-4" />
-              {ar ? 'تم رفض البديل وإزالة المنتج غير المتوفر.' : 'Substitute rejected and unavailable item removed.'}
+              {ar ? 'معاينة محلية: تم رفض البديل (لم يتغير أي طلب).' : 'Local preview: substitute rejected (no live order updated).'}
             </span>
           )}
         </div>

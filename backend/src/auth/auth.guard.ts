@@ -6,11 +6,14 @@ import {
 } from '@nestjs/common';
 import { Request } from 'express';
 import { verify } from 'jsonwebtoken';
+import { PrismaService } from '../prisma/prisma.service';
 import { AuthenticatedUser } from './auth.types';
 
 @Injectable()
 export class AuthGuard implements CanActivate {
-  canActivate(context: ExecutionContext): boolean {
+  constructor(private readonly prisma: PrismaService) {}
+
+  async canActivate(context: ExecutionContext): Promise<boolean> {
     const request = context.switchToHttp().getRequest<Request & { user?: AuthenticatedUser }>();
     const authorization = request.headers.authorization;
     const bearerToken =
@@ -20,15 +23,25 @@ export class AuthGuard implements CanActivate {
     const token = bearerToken ?? request.cookies?.access_token;
     if (!token) throw new UnauthorizedException('Sign in is required.');
 
+    const secret = process.env.AUTH_JWT_SECRET;
+    if (!secret) throw new UnauthorizedException('Authentication is not configured.');
+
     try {
-      const payload = verify(token, process.env.AUTH_JWT_SECRET ?? '', { audience: 'admin' });
+      const payload = verify(token, secret, { audience: 'admin', algorithms: ['HS256'] });
       if (typeof payload === 'string' || !payload.sub || !payload.email || !payload.role) {
         throw new UnauthorizedException('Invalid session.');
       }
+      const account = await this.prisma.adminUser.findUnique({
+        where: { id: payload.sub },
+        select: { id: true, email: true, role: true, active: true },
+      });
+      if (!account || !account.active) {
+        throw new UnauthorizedException('Administrator account is inactive.');
+      }
       request.user = {
-        sub: payload.sub,
-        email: payload.email,
-        role: payload.role as AuthenticatedUser['role'],
+        sub: account.id,
+        email: account.email,
+        role: account.role,
       };
       return true;
     } catch (error) {

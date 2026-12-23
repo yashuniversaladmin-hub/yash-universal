@@ -73,15 +73,17 @@ export default function WarehousePage() {
       <section className="overflow-hidden rounded-xl border border-[#D8E0EA] bg-white">
         <div className="border-b border-[#D8E0EA] p-4 font-bold text-[#17365D]">Active warehouses</div>
         {loading ? <p className="p-6 text-sm text-[#5B6573]">Loading warehouses from API…</p> : (
-          <table className="w-full text-xs">
-            <thead className="bg-[#F7F9FC] text-[#5B6573]"><tr><th className="p-3 text-start">Code</th><th className="p-3 text-start">Name</th><th className="p-3 text-start">Inventory items</th><th className="p-3 text-start">Status</th></tr></thead>
-            <tbody className="divide-y divide-[#D8E0EA]">
-              {warehouses.map((warehouse) => <tr key={warehouse.id}>
-                <td className="p-3 font-mono font-semibold">{warehouse.code}</td><td className="p-3">{warehouse.name}</td><td className="p-3">{warehouse._count?.inventories ?? 0}</td><td className="p-3 font-semibold text-[#16845B]">Active</td>
-              </tr>)}
-              {!warehouses.length && <tr><td colSpan={4} className="p-6 text-center text-[#5B6573]">No warehouse locations yet.</td></tr>}
-            </tbody>
-          </table>
+          <div className="overflow-x-auto">
+            <table className="w-full text-xs">
+              <thead className="bg-[#F7F9FC] text-[#5B6573]"><tr><th className="p-3 text-start">Code</th><th className="p-3 text-start">Name</th><th className="p-3 text-start">Inventory items</th><th className="p-3 text-start">Status</th></tr></thead>
+              <tbody className="divide-y divide-[#D8E0EA]">
+                {warehouses.map((warehouse) => <tr key={warehouse.id}>
+                  <td className="p-3 font-mono font-semibold">{warehouse.code}</td><td className="p-3">{warehouse.name}</td><td className="p-3">{warehouse._count?.inventories ?? 0}</td><td className="p-3 font-semibold text-[#16845B]">Active</td>
+                </tr>)}
+                {!warehouses.length && <tr><td colSpan={4} className="p-6 text-center text-[#5B6573]">No warehouse locations yet.</td></tr>}
+              </tbody>
+            </table>
+          </div>
         )}
       </section>
     </div>

@@ -37,6 +37,7 @@ import {
 import { AdminRole } from '@prisma/client';
 import * as bwipjs from 'bwip-js';
 import { Response } from 'express';
+import { PgUuidPipe } from '../shared/uuid.validation';
 
 @ApiTags('customer-membership')
 @Controller('membership')
@@ -142,7 +143,7 @@ export class CustomerLoyaltyController {
   @HttpCode(200)
   cancel(
     @CurrentCustomer() customer: AuthenticatedCustomer,
-    @Param('id') id: string,
+    @Param('id', PgUuidPipe) id: string,
   ) {
     return this.membership.cancelRedemption(customer.sub, id);
   }
@@ -187,7 +188,7 @@ export class AdminMembershipController {
   @Post('memberships/:id/status')
   @Roles(...membershipManagers)
   updateStatus(
-    @Param('id') id: string,
+    @Param('id', PgUuidPipe) id: string,
     @Body() dto: UpdateMembershipStatusDto,
     @CurrentUser() user: AuthenticatedUser,
   ) {
@@ -197,7 +198,7 @@ export class AdminMembershipController {
   @Post('memberships/:id/reissue')
   @Roles(...membershipManagers)
   reissue(
-    @Param('id') id: string,
+    @Param('id', PgUuidPipe) id: string,
     @Body() dto: ReissueMembershipDto,
     @CurrentUser() user: AuthenticatedUser,
   ) {
@@ -237,7 +238,7 @@ export class AdminMembershipController {
   @Post('membership-tiers/:id')
   @Roles(AdminRole.SUPER_ADMIN)
   updateTier(
-    @Param('id') id: string,
+    @Param('id', PgUuidPipe) id: string,
     @Body() dto: UpdateTierDto,
     @CurrentUser() user: AuthenticatedUser,
   ) {
@@ -262,7 +263,7 @@ export class AdminMembershipController {
   @Post('loyalty/rewards/:id')
   @Roles(AdminRole.SUPER_ADMIN)
   updateReward(
-    @Param('id') id: string,
+    @Param('id', PgUuidPipe) id: string,
     @Body() dto: UpdateRewardDto,
     @CurrentUser() user: AuthenticatedUser,
   ) {
@@ -272,7 +273,7 @@ export class AdminMembershipController {
   @Post('loyalty/redemptions/:id/status')
   @Roles(...membershipManagers)
   resolveRedemption(
-    @Param('id') id: string,
+    @Param('id', PgUuidPipe) id: string,
     @Body() dto: UpdateRedemptionStatusDto,
     @CurrentUser() user: AuthenticatedUser,
   ) {

@@ -4,7 +4,6 @@ import {
   Delete,
   Get,
   Param,
-  ParseUUIDPipe,
   Patch,
   Post,
   Query,
@@ -27,6 +26,7 @@ import { UpdatePriceDto } from './dto/update-price.dto';
 import { UpdateProductDto } from './dto/update-product.dto';
 import { ActivationDto } from './dto/activation.dto';
 import { ProductsService } from './products.service';
+import { OptionalPgUuidPipe, PgUuidPipe } from '../shared/uuid.validation';
 
 @ApiTags('catalog')
 @Controller('catalog/products')
@@ -37,14 +37,14 @@ export class CatalogProductsController {
   @ApiOperation({ summary: 'List active customer-facing products with live prices and stock' })
   list(
     @Query('search') search?: string,
-    @Query('categoryId', new ParseUUIDPipe({ optional: true })) categoryId?: string,
+    @Query('categoryId', OptionalPgUuidPipe) categoryId?: string,
   ) {
     return this.productsService.catalogList(search, categoryId);
   }
 
   @Get(':id')
   @ApiOperation({ summary: 'Get an active customer-facing product' })
-  get(@Param('id', new ParseUUIDPipe({ version: '4' })) id: string) {
+  get(@Param('id', PgUuidPipe) id: string) {
     return this.productsService.catalogGet(id);
   }
 }
@@ -64,7 +64,7 @@ export class ProductsController {
 
   @Get(':id')
   @ApiOperation({ summary: 'Get product detail, prices and warehouse stock' })
-  get(@Param('id', new ParseUUIDPipe({ version: '4' })) id: string) {
+  get(@Param('id', PgUuidPipe) id: string) {
     return this.productsService.get(id);
   }
 
@@ -79,7 +79,7 @@ export class ProductsController {
   @Roles(AdminRole.SUPER_ADMIN, AdminRole.CATALOG_MANAGER)
   @ApiOperation({ summary: 'Update product identity and bilingual copy' })
   update(
-    @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
+    @Param('id', PgUuidPipe) id: string,
     @Body() dto: UpdateProductDto,
     @CurrentUser() user: AuthenticatedUser,
   ) {
@@ -90,7 +90,7 @@ export class ProductsController {
   @Roles(AdminRole.SUPER_ADMIN, AdminRole.CATALOG_MANAGER)
   @ApiOperation({ summary: 'Activate or deactivate a product' })
   activation(
-    @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
+    @Param('id', PgUuidPipe) id: string,
     @Body() dto: ActivationDto,
     @CurrentUser() user: AuthenticatedUser,
   ) {
@@ -100,7 +100,7 @@ export class ProductsController {
   @Patch(':id/price')
   @Roles(AdminRole.SUPER_ADMIN, AdminRole.CATALOG_MANAGER)
   price(
-    @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
+    @Param('id', PgUuidPipe) id: string,
     @Body() dto: UpdatePriceDto,
     @CurrentUser() user: AuthenticatedUser,
   ) {
@@ -117,7 +117,7 @@ export class ProductsController {
   @ApiBody({ schema: { type: 'object', properties: { image: { type: 'string', format: 'binary' } } } })
   @ApiOperation({ summary: 'Upload a JPEG, PNG or WebP product image (max 5 MB)' })
   image(
-    @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
+    @Param('id', PgUuidPipe) id: string,
     @UploadedFile() file: Express.Multer.File,
     @CurrentUser() user: AuthenticatedUser,
   ) {
@@ -127,7 +127,7 @@ export class ProductsController {
   @Delete(':id')
   @Roles(AdminRole.SUPER_ADMIN, AdminRole.CATALOG_MANAGER)
   @ApiOperation({ summary: 'Archive a product (soft delete)' })
-  delete(@Param('id', new ParseUUIDPipe({ version: '4' })) id: string, @CurrentUser() user: AuthenticatedUser) {
+  delete(@Param('id', PgUuidPipe) id: string, @CurrentUser() user: AuthenticatedUser) {
     return this.productsService.setActive(id, false, user.sub, 'PRODUCT_ARCHIVED');
   }
 }

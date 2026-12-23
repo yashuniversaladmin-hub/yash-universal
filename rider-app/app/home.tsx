@@ -28,8 +28,8 @@ export default function RiderHome() {
     <ScrollView style={{ flex: 1, backgroundColor: '#F7F9FC' }} contentContainerStyle={{ padding: 16, gap: 10 }}>
       <View style={styles.shiftCard}>
         <View>
-          <Text style={styles.shiftTitle}>RA-06 Availability & Shift</Text>
-          <Text style={styles.shiftSub}>Khalid M. • Central Warehouse Abha</Text>
+          <Text style={styles.shiftTitle}>RA-06 Availability & Shift (Preview)</Text>
+          <Text style={styles.shiftSub}>Rider API not connected • Local toggle only</Text>
         </View>
         <TouchableOpacity
           style={[styles.toggle, { backgroundColor: online ? '#16845B' : '#C43D3D' }]}

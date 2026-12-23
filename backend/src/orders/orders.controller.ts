@@ -4,7 +4,6 @@ import {
   Get,
   Param,
   ParseEnumPipe,
-  ParseUUIDPipe,
   Post,
   Query,
   UseGuards,
@@ -19,6 +18,7 @@ import { RolesGuard } from '../auth/roles.guard';
 import { CustomerAuthGuard } from '../customers/customer-auth.guard';
 import { AuthenticatedCustomer } from '../customers/customer-auth.types';
 import { CurrentCustomer } from '../customers/current-customer.decorator';
+import { PgUuidPipe } from '../shared/uuid.validation';
 import { CreateOrderDto } from './dto/create-order.dto';
 import { UpdateOrderStatusDto } from './dto/update-order-status.dto';
 import { OrdersService } from './orders.service';
@@ -47,7 +47,7 @@ export class CustomerOrdersController {
   @Get(':id')
   get(
     @CurrentCustomer() customer: AuthenticatedCustomer,
-    @Param('id', ParseUUIDPipe) id: string,
+    @Param('id', PgUuidPipe) id: string,
   ) {
     return this.orders.getMine(customer.sub, id);
   }
@@ -55,7 +55,7 @@ export class CustomerOrdersController {
   @Post(':id/cancel')
   cancel(
     @CurrentCustomer() customer: AuthenticatedCustomer,
-    @Param('id', ParseUUIDPipe) id: string,
+    @Param('id', PgUuidPipe) id: string,
   ) {
     return this.orders.cancelMine(customer.sub, id);
   }
@@ -78,14 +78,14 @@ export class AdminOrdersController {
 
   @Get(':id')
   @Roles(AdminRole.SUPER_ADMIN, AdminRole.WAREHOUSE_MANAGER, AdminRole.CATALOG_MANAGER)
-  get(@Param('id', ParseUUIDPipe) id: string) {
+  get(@Param('id', PgUuidPipe) id: string) {
     return this.orders.getAdmin(id);
   }
 
   @Post(':id/status')
   @Roles(AdminRole.SUPER_ADMIN, AdminRole.WAREHOUSE_MANAGER)
   update(
-    @Param('id', ParseUUIDPipe) id: string,
+    @Param('id', PgUuidPipe) id: string,
     @Body() dto: UpdateOrderStatusDto,
     @CurrentUser() user: AuthenticatedUser,
   ) {

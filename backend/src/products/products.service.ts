@@ -31,6 +31,7 @@ export class ProductsService {
 
   async catalogList(search?: string, categoryId?: string) {
     const term = search?.trim();
+    const now = new Date();
     const products = await this.prisma.product.findMany({
       where: {
         active: true,
@@ -52,8 +53,8 @@ export class ProductsService {
         prices: {
           where: {
             active: true,
-            startsAt: { lte: new Date() },
-            OR: [{ endsAt: null }, { endsAt: { gt: new Date() } }],
+            startsAt: { lte: now },
+            OR: [{ endsAt: null }, { endsAt: { gt: now } }],
           },
           orderBy: { startsAt: 'desc' },
           take: 1,
@@ -64,7 +65,6 @@ export class ProductsService {
         },
       },
       orderBy: [{ createdAt: 'desc' }, { sku: 'asc' }],
-      take: 100,
     });
     return products
       .filter((product) => product.prices.length > 0)
@@ -90,6 +90,7 @@ export class ProductsService {
   }
 
   async catalogGet(id: string) {
+    const now = new Date();
     const product = await this.prisma.product.findFirst({
       where: { id, active: true, category: { active: true } },
       include: {
@@ -98,8 +99,8 @@ export class ProductsService {
         prices: {
           where: {
             active: true,
-            startsAt: { lte: new Date() },
-            OR: [{ endsAt: null }, { endsAt: { gt: new Date() } }],
+            startsAt: { lte: now },
+            OR: [{ endsAt: null }, { endsAt: { gt: now } }],
           },
           orderBy: { startsAt: 'desc' },
           take: 1,
@@ -111,9 +112,11 @@ export class ProductsService {
       },
     });
     if (!product || product.prices.length === 0) throw new NotFoundException('Product not found.');
+    const { prices, inventories, ...productData } = product;
     return {
-      ...product,
-      stockQty: product.inventories.reduce(
+      ...productData,
+      price: prices[0],
+      stockQty: inventories.reduce(
         (total, inventory) => total + Math.max(0, inventory.onHand - inventory.reserved - inventory.damaged),
         0,
       ),

@@ -7,7 +7,6 @@ import {
   IsInt,
   IsOptional,
   IsString,
-  IsUUID,
   MaxLength,
   Matches,
   Min,
@@ -15,6 +14,7 @@ import {
   ValidateNested,
 } from 'class-validator';
 import { CategoryTranslationDto } from './category-translation.dto';
+import { IsPgUuid } from '../../shared/uuid.validation';
 
 export class CreateCategoryDto {
   @ApiProperty({ example: 'dairy-eggs' })
@@ -26,7 +26,7 @@ export class CreateCategoryDto {
 
   @ApiPropertyOptional()
   @IsOptional()
-  @IsUUID()
+  @IsPgUuid()
   parentId?: string;
 
   @ApiPropertyOptional({ minimum: 0 })

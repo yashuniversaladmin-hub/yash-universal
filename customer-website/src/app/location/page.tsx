@@ -30,7 +30,10 @@ export default function LocationPage() {
             {SERVICE_ZONES.map((z) => (
               <button
                 key={z.id}
-                onClick={() => setZoneId(z.id)}
+                onClick={() => {
+                  setZoneId(z.id);
+                  setSaved(false);
+                }}
                 className={`rounded-xl border p-3 text-start cursor-pointer transition ${
                   zoneId === z.id
                     ? 'border-[#2563EB] bg-blue-50/50'
@@ -51,14 +54,18 @@ export default function LocationPage() {
           <input
             type="text"
             value={address}
-            onChange={(e) => setAddress(e.target.value)}
+            onChange={(e) => {
+              setAddress(e.target.value);
+              setSaved(false);
+            }}
             className="w-full rounded-lg border border-[#D8E0EA] px-3 py-2 text-sm"
           />
         </div>
 
         <button
-          onClick={() => setSaved(true)}
-          className="rounded-lg bg-[#2563EB] text-white px-5 py-2.5 text-sm font-semibold cursor-pointer"
+          onClick={() => setSaved(address.trim().length >= 5)}
+          disabled={address.trim().length < 5}
+          className="rounded-lg bg-[#2563EB] text-white px-5 py-2.5 text-sm font-semibold cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
         >
           {ar ? 'تأكيد العنوان' : 'Confirm Delivery Location'}
         </button>

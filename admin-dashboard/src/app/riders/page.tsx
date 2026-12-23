@@ -3,9 +3,9 @@
 import React, { useState } from 'react';
 
 const INITIAL_RIDERS = [
-  { id: 'RDR-01', name: 'Khalid M.', zone: 'Abha', vehicle: 'Van #A-12', shift: 'Online', docs: 'Verified' },
-  { id: 'RDR-02', name: 'Tariq A.', zone: 'Sarat Abidah', vehicle: 'Bike #B-04', shift: 'On Delivery', docs: 'Verified' },
-  { id: 'RDR-03', name: 'Fahad R.', zone: 'Khamis Mushait', vehicle: 'Van #A-09', shift: 'Online', docs: 'Verified' },
+  { id: 'RDR-01', name: 'Khalid M.', zone: 'Abha', vehicle: 'Van #A-12', shift: 'Preview', docs: 'Sample' },
+  { id: 'RDR-02', name: 'Tariq A.', zone: 'Sarat Abidah', vehicle: 'Bike #B-04', shift: 'Preview', docs: 'Sample' },
+  { id: 'RDR-03', name: 'Fahad R.', zone: 'Khamis Mushait', vehicle: 'Van #A-09', shift: 'Preview', docs: 'Sample' },
 ];
 
 export default function RidersPage() {
@@ -16,6 +16,9 @@ export default function RidersPage() {
       <div>
         <h1 className="text-2xl font-bold text-[#17365D]">AD-19 Fleet & Riders</h1>
         <p className="text-xs text-[#5B6573]">Own employed riders, vehicle records, and shift availability</p>
+      </div>
+      <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs font-medium text-[#B7791F]">
+        Specification preview only: rider authentication, assignments, and live fleet APIs are not yet connected. Rows below are illustrative samples.
       </div>
       <div className="rounded-xl border border-[#D8E0EA] bg-white overflow-x-auto">
         <table className="w-full text-xs">
@@ -36,8 +39,8 @@ export default function RidersPage() {
                 <td className="p-3">{r.name}</td>
                 <td className="p-3">{r.zone}</td>
                 <td className="p-3">{r.vehicle}</td>
-                <td className="p-3 text-[#16845B] font-medium">{r.docs}</td>
-                <td className="p-3 font-semibold text-[#2563EB]">{r.shift}</td>
+                <td className="p-3 text-[#5B6573] font-medium">{r.docs}</td>
+                <td className="p-3 font-semibold text-[#5B6573]">{r.shift}</td>
               </tr>
             ))}
           </tbody>

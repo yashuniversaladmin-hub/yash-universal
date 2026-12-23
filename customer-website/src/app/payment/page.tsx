@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ShieldCheck } from 'lucide-react';
@@ -15,6 +15,13 @@ type CreatedOrder = {
   paymentStatus: string;
 };
 
+function createRequestKey(): string {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return crypto.randomUUID();
+  }
+  return `web-${Date.now()}-${Math.random().toString(36).slice(2, 18)}`;
+}
+
 export default function PaymentPage() {
   const { lang, customer, cart, address, selectedRedemptionId, setSelectedRedemptionId, clearCart, setLastOrderId, setLastOrderTotal, setLastOrderPaymentStatus } = useStore();
   const ar = lang === 'ar';
@@ -24,6 +31,10 @@ export default function PaymentPage() {
   const [error, setError] = useState('');
   const [idempotencyKey, setIdempotencyKey] = useState('');
 
+  useEffect(() => {
+    setIdempotencyKey('');
+  }, [cart, address, selectedRedemptionId]);
+
   const handlePlaceOrder = async () => {
     if (!customer) return;
     if (cart.length === 0) {
@@ -32,7 +43,7 @@ export default function PaymentPage() {
     }
     setError('');
     setSubmitting(true);
-    const requestKey = idempotencyKey || crypto.randomUUID();
+    const requestKey = idempotencyKey || createRequestKey();
     setIdempotencyKey(requestKey);
     try {
       const order = await customerPost<CreatedOrder>('/orders', {

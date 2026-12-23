@@ -172,7 +172,7 @@ export class MembershipService {
           }),
           tx.loyaltyWallet.findUnique({ where: { customerId } }),
         ]);
-        if (!reward || reward.type === LoyaltyRewardType.DISCOUNT && reward.discountAmount === null) {
+        if (!reward || (reward.type === LoyaltyRewardType.DISCOUNT && reward.discountAmount === null)) {
           throw new NotFoundException('Reward not found.');
         }
         this.assertActive(card, wallet);

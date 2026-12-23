@@ -9,6 +9,7 @@ type Category = {
   slug: string;
   active: boolean;
   sortOrder: number;
+  parentId: string | null;
   translations: Translation[];
   _count?: { products: number; children: number };
 };
@@ -55,7 +56,7 @@ export default function CategoriesPage() {
       nameEn: category.translations.find((item) => item.locale === 'EN')?.name ?? '',
       nameAr: category.translations.find((item) => item.locale === 'AR')?.name ?? '',
       sortOrder: String(category.sortOrder),
-      parentId: '',
+      parentId: category.parentId ?? '',
     });
     setNotice('');
   };
@@ -68,7 +69,7 @@ export default function CategoriesPage() {
     const data = {
       slug: form.slug.trim().toLowerCase(),
       sortOrder: Number(form.sortOrder),
-      ...(form.parentId ? { parentId: form.parentId } : {}),
+      ...(form.parentId ? { parentId: form.parentId } : editingId ? { parentId: null } : {}),
       translations: [
         { locale: 'EN', name: form.nameEn.trim() },
         { locale: 'AR', name: form.nameAr.trim() },

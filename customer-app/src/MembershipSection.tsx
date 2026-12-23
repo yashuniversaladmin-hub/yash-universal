@@ -57,6 +57,7 @@ export function MembershipSection() {
   const [loading, setLoading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [busyReward, setBusyReward] = useState('');
+  const [busyCancel, setBusyCancel] = useState('');
 
   const loadData = useCallback(async () => {
     if (!customer) return;
@@ -123,12 +124,15 @@ export function MembershipSection() {
   const cancelRedemption = async (redemptionId: string) => {
     setError('');
     setNotice('');
+    setBusyCancel(redemptionId);
     try {
       await customerPost(`/loyalty/redemptions/${redemptionId}/cancel`, {});
       await Promise.all([loadData(), refreshCustomer()]);
       setNotice(ar ? 'تم إلغاء الاستبدال وإعادة النقاط.' : 'Redemption cancelled and points returned.');
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : 'Unable to cancel this redemption.');
+    } finally {
+      setBusyCancel('');
     }
   };
 
@@ -224,8 +228,8 @@ export function MembershipSection() {
               <Text style={styles.body}>{entry.reason}</Text>
               <Text style={styles.small}>{new Date(entry.createdAt).toLocaleDateString()}</Text>
               {pendingRedemptionId ? (
-                <TouchableOpacity onPress={() => void cancelRedemption(pendingRedemptionId)}>
-                  <Text style={styles.error}>Cancel redemption</Text>
+                <TouchableOpacity disabled={busyCancel === pendingRedemptionId} onPress={() => void cancelRedemption(pendingRedemptionId)}>
+                  <Text style={styles.error}>{busyCancel === pendingRedemptionId ? '…' : (ar ? 'إلغاء الاستبدال' : 'Cancel redemption')}</Text>
                 </TouchableOpacity>
               ) : null}
             </View>

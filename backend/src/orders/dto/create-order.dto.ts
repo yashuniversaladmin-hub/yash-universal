@@ -9,13 +9,13 @@ import {
   IsInt,
   IsOptional,
   IsString,
-  IsUUID,
   Max,
   MaxLength,
   Min,
   MinLength,
   ValidateNested,
 } from 'class-validator';
+import { IsPgUuid } from '../../shared/uuid.validation';
 
 export class OrderItemDto {
   @ApiProperty()
@@ -59,6 +59,6 @@ export class CreateOrderDto {
 
   @ApiProperty({ required: false })
   @IsOptional()
-  @IsUUID()
+  @IsPgUuid()
   redemptionId?: string;
 }

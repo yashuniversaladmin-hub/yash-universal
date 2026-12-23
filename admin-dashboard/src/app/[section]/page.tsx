@@ -1,15 +1,12 @@
 'use client';
 
-import React, { useState } from 'react';
+import React from 'react';
 import { useParams } from 'next/navigation';
 import { SECTION_CONFIG } from '@/lib/admin-data';
 
 export default function DynamicAdminSectionPage() {
   const { section } = useParams<{ section: string }>();
   const cfg = SECTION_CONFIG[section];
-  const [actionDone, setActionDone] = useState(false);
-  const [reason, setReason] = useState('');
-  const [roleAllowed, setRoleAllowed] = useState(true);
 
   if (!cfg) {
     return (
@@ -28,39 +25,16 @@ export default function DynamicAdminSectionPage() {
           <p className="text-xs text-[#5B6573] mt-0.5">{cfg.descEn}</p>
         </div>
         <button
-          onClick={() => roleAllowed && setActionDone(true)}
-          disabled={!roleAllowed}
-          className="rounded-lg bg-[#2563EB] disabled:bg-[#D8E0EA] disabled:text-[#5B6573] text-white px-4 py-2 text-xs font-semibold cursor-pointer disabled:cursor-not-allowed"
+          type="button"
+          disabled
+          className="rounded-lg bg-[#D8E0EA] text-[#5B6573] px-4 py-2 text-xs font-semibold cursor-not-allowed"
         >
-          {cfg.actionLabelEn}
+          {cfg.actionLabelEn} (Not Connected)
         </button>
       </div>
 
-      {actionDone && (
-        <div className="rounded-lg bg-emerald-50 border border-[#16845B] px-4 py-2 text-xs text-[#16845B] font-medium">
-          AUD-{cfg.code}-8841 • Action executed by Super Admin at 2026-12-17 21:17 • reason: {reason || 'Approved operational change'} • before/after recorded.
-        </div>
-      )}
-
-      <div className="rounded-xl border border-[#D8E0EA] bg-white p-4 grid gap-3 md:grid-cols-[1fr_2fr_auto] items-end">
-        <label className="text-xs font-semibold text-[#5B6573]">
-          Permission state
-          <select value={roleAllowed ? 'allowed' : 'denied'} onChange={(e) => setRoleAllowed(e.target.value === 'allowed')} className="mt-1 block w-full rounded-lg border border-[#D8E0EA] px-3 py-2">
-            <option value="allowed">Allowed — Super Admin</option>
-            <option value="denied">Denied — Read-only / Session expired</option>
-          </select>
-        </label>
-        <label className="text-xs font-semibold text-[#5B6573]">
-          Mutation reason
-          <input value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Required for privileged action" className="mt-1 block w-full rounded-lg border border-[#D8E0EA] px-3 py-2" />
-        </label>
-        <button
-          onClick={() => roleAllowed && setActionDone(true)}
-          disabled={!roleAllowed}
-          className="rounded-lg bg-[#16845B] disabled:bg-[#D8E0EA] disabled:text-[#5B6573] text-white px-4 py-2 text-xs font-semibold"
-        >
-          Confirm with Audit
-        </button>
+      <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs font-medium text-[#B7791F]">
+        Specification preview only: the backend API for this module is not yet implemented. Table rows below are static illustrative examples and changes are not saved.
       </div>
 
       <div className="rounded-xl border border-[#D8E0EA] bg-white overflow-x-auto">

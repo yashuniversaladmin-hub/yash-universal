@@ -27,25 +27,43 @@ export default function CartPage() {
             {cart.map(({ product, quantity }) => (
               <div key={product.id} className="rounded-xl border border-[#D8E0EA] bg-white p-4 flex items-center justify-between gap-4">
                 <div>
-                  <h2 className="font-semibold text-sm text-[#17365D]">{ar ? product.nameAr : product.nameEn}</h2>
+                  <Link href={`/products/${product.id}`} className="font-semibold text-sm text-[#17365D] hover:text-[#2563EB]">
+                    {ar ? product.nameAr : product.nameEn}
+                  </Link>
                   <p className="text-xs text-[#5B6573]">
                     {product.priceSar.toFixed(2)} SAR / {ar ? product.unitAr : product.unitEn}
                   </p>
                 </div>
                 <div className="flex items-center gap-3">
                   <div className="flex items-center gap-2 border border-[#D8E0EA] rounded-lg px-2 py-1">
-                    <button onClick={() => updateQty(product.id, quantity - 1)} className="cursor-pointer">
+                    <button
+                      type="button"
+                      onClick={() => updateQty(product.id, quantity - 1)}
+                      aria-label={ar ? 'تقليل الكمية' : `Decrease quantity of ${product.nameEn}`}
+                      className="cursor-pointer"
+                    >
                       <Minus className="w-3.5 h-3.5" />
                     </button>
                     <span className="text-sm font-semibold">{quantity}</span>
-                    <button onClick={() => updateQty(product.id, quantity + 1)} className="cursor-pointer">
+                    <button
+                      type="button"
+                      disabled={quantity >= product.stockQty}
+                      onClick={() => updateQty(product.id, quantity + 1)}
+                      aria-label={ar ? 'زيادة الكمية' : `Increase quantity of ${product.nameEn}`}
+                      className="cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
+                    >
                       <Plus className="w-3.5 h-3.5" />
                     </button>
                   </div>
                   <div className="font-bold text-sm text-[#17365D] w-24 text-end">
                     {(product.priceSar * quantity).toFixed(2)} SAR
                   </div>
-                  <button onClick={() => removeFromCart(product.id)} className="text-[#C43D3D] cursor-pointer">
+                  <button
+                    type="button"
+                    onClick={() => removeFromCart(product.id)}
+                    aria-label={ar ? `إزالة ${product.nameAr}` : `Remove ${product.nameEn}`}
+                    className="text-[#C43D3D] cursor-pointer"
+                  >
                     <Trash2 className="w-4 h-4" />
                   </button>
                 </div>

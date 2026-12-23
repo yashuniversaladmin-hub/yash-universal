@@ -120,9 +120,13 @@ The tests cover required bilingual data, inventory invariants, and points
 calculation. Integration checks against a real PostgreSQL database should be
 run after starting the local database and applying migrations.
 
-The catalog migration seeds the existing Yash Universal assortment and the
+The catalog migrations seed the existing Yash Universal assortment and the
 four Alfalak marketplace sample products for the customer and warehouse
-catalogs. The source did not include supplier barcodes, batch/expiry data, or
-bin locations for those four items; generated internal lookup codes are used
-instead of claiming supplier barcodes. Confirm these operational details
-before live receiving or fulfillment.
+catalogs. The demo catalog migration fills the nine storefront categories to
+the displayed sample counts with generated demo names, SAR prices, and stock.
+These generated values are illustrative only and must be replaced with
+verified catalog data before launch. The source did not include supplier
+barcodes, batch/expiry data, or bin locations for the four Alfalak sample
+items; generated internal lookup codes are used instead of claiming supplier
+barcodes. Confirm these operational details before live receiving or
+fulfillment.

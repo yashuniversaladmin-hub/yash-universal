@@ -9,12 +9,13 @@ import {
   saveCustomerToken,
 } from './customer-api';
 
-interface CartItem {
+export interface CartItem {
   id: string;
   sku: string;
   nameEn: string;
   nameAr: string;
   priceSar: number;
+  stockQty?: number;
   qty: number;
 }
 
@@ -61,6 +62,8 @@ interface AppContextValue {
   refreshCustomer: () => Promise<void>;
   cart: CartItem[];
   addToCart: (item: Omit<CartItem, 'qty'>) => void;
+  updateCartQty: (id: string, qty: number) => void;
+  removeFromCart: (id: string) => void;
   clearCart: () => void;
   lastOrder: CustomerOrderSummary | null;
   setLastOrder: (order: CustomerOrderSummary) => void;
@@ -178,15 +181,41 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setCustomer(null);
     setPhone('');
     setMembership(null);
+    setSelectedRedemptionId(null);
+    setLastOrder(null);
   };
 
   const addToCart = (item: Omit<CartItem, 'qty'>) => {
+    const maxQty = item.stockQty !== undefined ? Math.max(0, item.stockQty) : 100;
+    if (maxQty <= 0) return;
     setCart((prev) => {
       const existing = prev.find((entry) => entry.id === item.id);
-      if (existing) return prev.map((entry) => (entry.id === item.id ? { ...entry, qty: Math.min(entry.qty + 1, 6) } : entry));
+      if (existing) {
+        return prev.map((entry) =>
+          entry.id === item.id ? { ...entry, qty: Math.min(entry.qty + 1, maxQty, 100) } : entry,
+        );
+      }
       return [...prev, { ...item, qty: 1 }];
     });
     if (isOffline) setQueuedActions((value) => value + 1);
+  };
+
+  const updateCartQty = (id: string, qty: number) => {
+    if (qty <= 0) {
+      setCart((prev) => prev.filter((entry) => entry.id !== id));
+      return;
+    }
+    setCart((prev) =>
+      prev.map((entry) => {
+        if (entry.id !== id) return entry;
+        const maxQty = entry.stockQty !== undefined ? Math.min(entry.stockQty, 100) : 100;
+        return { ...entry, qty: Math.min(qty, maxQty) };
+      }),
+    );
+  };
+
+  const removeFromCart = (id: string) => {
+    setCart((prev) => prev.filter((entry) => entry.id !== id));
   };
 
   const clearCart = () => setCart([]);
@@ -210,6 +239,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         refreshCustomer,
         cart,
         addToCart,
+        updateCartQty,
+        removeFromCart,
         clearCart,
         lastOrder,
         setLastOrder,

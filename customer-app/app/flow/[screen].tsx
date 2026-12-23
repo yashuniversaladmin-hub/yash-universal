@@ -6,10 +6,10 @@ import { useApp } from '../../src/AppContext';
 import { MembershipSection } from '../../src/MembershipSection';
 import { CustomerAuthSection } from '../../src/CustomerAuthSection';
 import { CustomerOrdersSection } from '../../src/CustomerOrdersSection';
+import { customerGet, customerPost } from '../../src/customer-api';
 
 type PendingDiscount = { id: string; discountAmount: string; reward: { nameEn: string; nameAr: string } };
 type LoyaltyHistoryEntry = { redemption?: { id: string; status: string; discountAmount: string | null; expiresAt: string | null; reward: { type: string; nameEn: string; nameAr: string } } | null };
-import { customerGet, customerPost } from '../../src/customer-api';
 
 export default function CustomerFlowScreen() {
   const { screen } = useLocalSearchParams<{ screen: string }>();
@@ -24,8 +24,10 @@ export default function CustomerFlowScreen() {
 
   useEffect(() => {
     if (!customer) return;
+    let active = true;
     customerGet<LoyaltyHistoryEntry[]>('/loyalty/history')
       .then((history) => {
+        if (!active) return;
         const now = Date.now();
         setPendingDiscounts(history
           .map((entry) => entry.redemption)
@@ -38,8 +40,15 @@ export default function CustomerFlowScreen() {
           ))
           .map((entry) => ({ id: entry.id, discountAmount: entry.discountAmount, reward: entry.reward })));
       })
-      .catch((reason: unknown) => setOrderError(reason instanceof Error ? reason.message : 'Unable to load point redemptions.'));
+      .catch((reason: unknown) => {
+        if (active) setOrderError(reason instanceof Error ? reason.message : 'Unable to load point redemptions.');
+      });
+    return () => { active = false; };
   }, [customer]);
+
+  useEffect(() => {
+    setOrderKey('');
+  }, [cart, zone, selectedRedemptionId]);
 
   const placeOrder = async () => {
     if (!customer) {
@@ -186,7 +195,7 @@ export default function CustomerFlowScreen() {
               </TouchableOpacity>
             ))}
             {orderError ? <Text style={{ color: COLORS.danger }}>{orderError}</Text> : null}
-            <TouchableOpacity disabled={orderBusy} style={styles.btnSuccess} onPress={() => void placeOrder()}>
+            <TouchableOpacity disabled={orderBusy || cart.length === 0} style={[styles.btnSuccess, (orderBusy || cart.length === 0) && { opacity: 0.5 }]} onPress={() => void placeOrder()}>
               <Text style={styles.btnText}>{orderBusy ? 'Placing order…' : 'Place Order (CA-17)'}</Text>
             </TouchableOpacity>
           </View>
@@ -211,20 +220,25 @@ export default function CustomerFlowScreen() {
       case '19-replacement':
         return (
           <View style={styles.card}>
-            <Text style={styles.title}>{ar ? 'موافقة البديل' : 'CA-19 Replacement Approval'}</Text>
+            <Text style={styles.title}>{ar ? 'موافقة البديل (معاينة)' : 'CA-19 Replacement Approval (Preview)'}</Text>
+            <Text style={styles.desc}>
+              {ar
+                ? 'معاينة للواجهة فقط — لا يتم تحديث أي طلب فعلي على الخادم.'
+                : 'UI workflow preview only — no live order is modified on the server.'}
+            </Text>
             <Text style={styles.desc}>
               Unavailable: Fresh Red Apples (8.75 SAR){'\n'}
               Substitute: Fresh Gala Apples (9.25 SAR, +0.50 SAR)
             </Text>
-            <Text style={styles.status}>Current decision: {replacementStatus.toUpperCase()}</Text>
+            <Text style={styles.status}>Preview decision: {replacementStatus.toUpperCase()}</Text>
             <TouchableOpacity style={styles.btnSuccess} onPress={() => setReplacementStatus('approved')}>
-              <Text style={styles.btnText}>Approve Substitute</Text>
+              <Text style={styles.btnText}>Preview Approve</Text>
             </TouchableOpacity>
             <TouchableOpacity style={styles.btnDanger} onPress={() => setReplacementStatus('rejected')}>
-              <Text style={styles.btnText}>Reject & Remove Item</Text>
+              <Text style={styles.btnText}>Preview Reject & Remove</Text>
             </TouchableOpacity>
             <TouchableOpacity style={styles.outlineBtn} onPress={() => setReplacementStatus('timeout')}>
-              <Text style={styles.outlineText}>Simulate Approval Timeout (Fallback: Remove Item)</Text>
+              <Text style={styles.outlineText}>Simulate Approval Timeout</Text>
             </TouchableOpacity>
           </View>
         );

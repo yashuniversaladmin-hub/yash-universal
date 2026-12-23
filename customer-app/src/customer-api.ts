@@ -73,3 +73,10 @@ export function customerGet<T>(path: string) {
 export function customerPost<T>(path: string, data: unknown) {
   return customerRequest<T>(path, { method: 'POST', body: JSON.stringify(data) });
 }
+
+export function resolveCustomerMediaUrl(imageUrl?: string | null): string | undefined {
+  if (!imageUrl) return undefined;
+  if (/^https?:\/\//i.test(imageUrl)) return imageUrl;
+  const origin = CUSTOMER_API_URL.replace(/\/api\/v1\/?$/, '');
+  return `${origin}${imageUrl.startsWith('/') ? '' : '/'}${imageUrl}`;
+}

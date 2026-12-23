@@ -22,16 +22,26 @@ export function Header() {
     router.push(`/search?q=${encodeURIComponent(query)}`);
   };
 
+  const navItems = [
+    { href: '/', label: ar ? 'الرئيسية' : 'Home' },
+    { href: '/categories', label: ar ? 'الأقسام' : 'Categories' },
+    { href: '/products', label: ar ? 'جميع المنتجات' : 'All Products' },
+    { href: '/offers', label: ar ? 'العروض والكوبونات' : 'Offers & Coupons', accent: true },
+    { href: '/membership', label: ar ? 'العضوية والمكافآت' : 'Membership & Rewards' },
+    { href: '/orders', label: ar ? 'طلباتي' : 'Order History' },
+    { href: '/support', label: ar ? 'الدعم والمساعدة' : 'Support' },
+  ];
+
   return (
-    <header className="sticky top-0 z-40 border-b border-[#D8E0EA] bg-white">
-      <div className="bg-[#17365D] text-white text-xs py-2 px-4">
+    <header className="sticky top-0 z-40 border-b border-[#D8E0EA]/80 bg-white/95 shadow-[0_8px_24px_-22px_rgba(23,54,93,0.65)] backdrop-blur-xl">
+      <div className="bg-gradient-to-r from-[#102b4d] via-[#17365D] to-[#1e4777] px-4 py-2 text-xs text-white">
         <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <MapPin className="w-3.5 h-3.5 text-blue-300" />
+            <MapPin className="h-3.5 w-3.5 text-blue-300" />
             <span>
               {ar ? `التوصيل إلى: ${zone.nameAr} (${zone.etaAr})` : `Delivering to: ${zone.nameEn} (${zone.etaEn})`}
             </span>
-            <Link href="/location" className="underline text-blue-200 hover:text-white ms-2">
+            <Link href="/location" className="ms-2 rounded-full px-2 py-1 text-blue-200 underline underline-offset-2 transition hover:bg-white/10 hover:text-white">
               {ar ? 'تغيير الموقع' : 'Change'}
             </Link>
           </div>
@@ -40,22 +50,23 @@ export function Header() {
               {ar ? 'تتبع الطلب' : 'Track Order'}
             </Link>
             <Link href="/replacement" className="text-amber-300 hover:underline">
-              {ar ? 'موافقة البديل (1)' : 'Replacement Alert (1)'}
+              {ar ? 'معاينة البدائل' : 'Replacements'}
             </Link>
             <button
               onClick={toggleLang}
-              className="flex items-center gap-1 rounded-md bg-white/10 px-2.5 py-1 hover:bg-white/20 transition cursor-pointer"
+              aria-label={ar ? 'Switch language to English' : 'تبديل اللغة إلى العربية'}
+              className="flex items-center gap-1 rounded-full bg-white/10 px-3 py-1.5 transition hover:bg-white/20 cursor-pointer"
             >
-              <Globe className="w-3.5 h-3.5" />
+              <Globe className="h-3.5 w-3.5" />
               <span>{ar ? 'English' : 'العربية'}</span>
             </button>
           </div>
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-4">
-        <Link href="/" className="flex items-center gap-2.5 shrink-0">
-          <div className="w-9 h-9 rounded-xl bg-[#17365D] flex items-center justify-center text-white font-bold text-lg">
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 md:gap-4">
+        <Link href="/" className="group flex shrink-0 items-center gap-2.5">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#2563EB] to-[#17365D] text-lg font-bold text-white shadow-md transition duration-300 group-hover:-rotate-3 group-hover:scale-105">
             Y
           </div>
           <div className="leading-tight">
@@ -66,18 +77,18 @@ export function Header() {
           </div>
         </Link>
 
-        <form onSubmit={handleSearch} className="hidden md:flex flex-1 max-w-xl relative">
+        <form onSubmit={handleSearch} className="relative hidden max-w-xl flex-1 md:flex">
           <input
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={ar ? 'ابحث عن الحليب، الخبز، العسل، المياه...' : 'Search milk, bread, honey, water...'}
-            className="w-full rounded-lg border border-[#D8E0EA] bg-[#F7F9FC] px-4 py-2 text-sm text-[#182230] focus:outline-none focus:border-[#2563EB]"
+            className="w-full rounded-xl border border-[#D8E0EA] bg-[#F7F9FC] px-4 py-2.5 pe-12 text-sm text-[#182230] transition placeholder:text-[#94A3B8] focus:border-[#2563EB] focus:bg-white focus:outline-none focus:ring-4 focus:ring-blue-100"
           />
           <button
             type="submit"
             aria-label="Search"
-            className="absolute end-1.5 top-1/2 -translate-y-1/2 rounded-md bg-[#2563EB] p-1.5 text-white hover:bg-blue-700 cursor-pointer"
+            className="absolute end-1.5 top-1/2 -translate-y-1/2 rounded-lg bg-[#2563EB] p-2 text-white shadow-sm transition hover:scale-105 hover:bg-blue-700 cursor-pointer"
           >
             <Search className="w-4 h-4" />
           </button>
@@ -86,10 +97,10 @@ export function Header() {
         <div className="flex items-center gap-2 sm:gap-3">
           <Link
             href="/wishlist"
-            className="relative p-2 rounded-lg border border-[#D8E0EA] hover:bg-[#F7F9FC] text-[#182230]"
+            className="relative rounded-xl border border-[#D8E0EA] p-2.5 text-[#182230] transition hover:-translate-y-0.5 hover:border-blue-200 hover:bg-blue-50 hover:text-[#2563EB]"
             title={ar ? 'المفضلة' : 'Wishlist'}
           >
-            <Heart className="w-4 h-4" />
+            <Heart className="h-4 w-4" />
             {wishlist.length > 0 && (
               <span className="absolute -top-1 -end-1 bg-[#17365D] text-white text-[10px] w-4 h-4 rounded-full flex items-center justify-center">
                 {wishlist.length}
@@ -99,9 +110,9 @@ export function Header() {
 
           <Link
             href={isLoggedIn ? '/account' : '/login'}
-            className="flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[#D8E0EA] hover:bg-[#F7F9FC] text-sm font-medium text-[#182230]"
+            className="flex items-center gap-1.5 rounded-xl border border-[#D8E0EA] px-3 py-2.5 text-sm font-medium text-[#182230] transition hover:-translate-y-0.5 hover:border-blue-200 hover:bg-blue-50"
           >
-            <User className="w-4 h-4" />
+            <User className="h-4 w-4" />
             <span className="hidden sm:inline">
               {isLoggedIn ? (ar ? 'حسابي' : 'Account') : (ar ? 'دخول' : 'Sign In')}
             </span>
@@ -109,32 +120,70 @@ export function Header() {
 
           <Link
             href="/cart"
-            className="flex items-center gap-2 px-3.5 py-2 rounded-lg bg-[#2563EB] text-white text-sm font-medium hover:bg-blue-700 transition"
+            aria-label={ar ? `السلة، ${cartCount} عناصر` : `Cart, ${cartCount} items`}
+            className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#2563EB] to-[#1d4ed8] px-3.5 py-2.5 text-sm font-semibold text-white shadow-md shadow-blue-900/10 transition hover:-translate-y-0.5 hover:shadow-lg"
           >
-            <ShoppingCart className="w-4 h-4" />
+            <ShoppingCart className="h-4 w-4" />
             <span>{cartCount}</span>
           </Link>
 
           <button
             onClick={() => setMobileMenu(!mobileMenu)}
-            className="md:hidden p-2 rounded-lg border border-[#D8E0EA]"
+            className="rounded-xl border border-[#D8E0EA] p-2.5 transition hover:bg-[#F7F9FC] md:hidden"
             aria-label="Menu"
+            aria-expanded={mobileMenu}
+            aria-controls="mobile-store-nav"
           >
-            {mobileMenu ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+            {mobileMenu ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
           </button>
         </div>
       </div>
 
-      <nav className="border-t border-[#D8E0EA] bg-[#F7F9FC]">
-        <div className="max-w-7xl mx-auto px-4 py-2 flex items-center gap-6 overflow-x-auto text-sm font-medium text-[#5B6573]">
-          <Link href="/" className="hover:text-[#17365D] whitespace-nowrap">{ar ? 'الرئيسية' : 'Home'}</Link>
-          <Link href="/categories" className="hover:text-[#17365D] whitespace-nowrap">{ar ? 'الأقسام' : 'Categories'}</Link>
-          <Link href="/products" className="hover:text-[#17365D] whitespace-nowrap">{ar ? 'جميع المنتجات' : 'All Products'}</Link>
-          <Link href="/offers" className="hover:text-[#17365D] whitespace-nowrap text-[#16845B]">{ar ? 'العروض والكوبونات' : 'Offers & Coupons'}</Link>
-          <Link href="/membership" className="hover:text-[#17365D] whitespace-nowrap">{ar ? 'العضوية والمكافآت' : 'Membership & Rewards'}</Link>
-          <Link href="/orders" className="hover:text-[#17365D] whitespace-nowrap">{ar ? 'طلباتي' : 'Order History'}</Link>
-          <Link href="/support" className="hover:text-[#17365D] whitespace-nowrap">{ar ? 'الدعم والمساعدة' : 'Support'}</Link>
+      <form onSubmit={handleSearch} className="relative border-t border-[#E9EEF5] px-4 py-2.5 md:hidden">
+        <input
+          type="text"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder={ar ? 'ابحث عن المنتجات...' : 'Search products...'}
+          className="w-full rounded-xl border border-[#D8E0EA] bg-[#F7F9FC] px-4 py-2.5 pe-12 text-sm text-[#182230] placeholder:text-[#94A3B8] focus:border-[#2563EB] focus:bg-white focus:outline-none focus:ring-4 focus:ring-blue-100"
+        />
+        <button
+          type="submit"
+          aria-label="Search"
+          className="absolute end-5 top-1/2 -translate-y-1/2 rounded-lg bg-[#2563EB] p-2 text-white transition hover:bg-blue-700"
+        >
+          <Search className="h-4 w-4" />
+        </button>
+      </form>
+
+      <nav className="hidden border-t border-[#E9EEF5] bg-white/70 md:block">
+        <div className="mx-auto flex max-w-7xl items-center gap-1 overflow-x-auto px-4 py-2 text-sm font-medium text-[#5B6573]">
+          {navItems.map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              className={`whitespace-nowrap rounded-lg px-3 py-2 transition hover:bg-blue-50 hover:text-[#17365D] ${item.accent ? 'text-[#16845B]' : ''}`}
+            >
+              {item.label}
+            </Link>
+          ))}
         </div>
+      </nav>
+
+      <nav
+        id="mobile-store-nav"
+        className={`${mobileMenu ? 'grid' : 'hidden'} gap-1 border-t border-[#E9EEF5] bg-white px-4 py-3 shadow-lg md:hidden`}
+      >
+        {navItems.map((item) => (
+          <Link
+            key={item.href}
+            href={item.href}
+            onClick={() => setMobileMenu(false)}
+            className="rounded-xl px-4 py-3 text-sm font-semibold text-[#17365D] transition hover:bg-blue-50"
+          >
+            {item.label}
+          </Link>
+        ))}
       </nav>
     </header>
   );

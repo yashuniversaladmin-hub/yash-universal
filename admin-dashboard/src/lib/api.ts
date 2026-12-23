@@ -14,11 +14,20 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   if (init.body && !(init.body instanceof FormData)) {
     headers.set('Content-Type', 'application/json');
   }
-  const response = await fetch(`${API_BASE_URL}${path}`, {
-    ...init,
-    headers,
-    credentials: 'include',
-  });
+  let response: Response;
+  try {
+    response = await fetch(`${API_BASE_URL}${path}`, {
+      ...init,
+      headers,
+      credentials: 'include',
+    });
+  } catch (error) {
+    if (error instanceof DOMException && error.name === 'AbortError') throw error;
+    throw new ApiError(
+      'Unable to reach the API. Check that the backend is running and the API URL is correct.',
+      0,
+    );
+  }
   const text = await response.text();
   let payload: unknown = null;
   if (text) {
@@ -63,5 +72,6 @@ export function apiUpload<T>(path: string, file: File) {
 
 export function apiAssetUrl(path?: string | null) {
   if (!path) return null;
-  return `${API_BASE_URL.replace(/\/api\/v1\/?$/, '')}${path}`;
+  if (/^https?:\/\//i.test(path)) return path;
+  return `${API_BASE_URL.replace(/\/api\/v1\/?$/, '')}${path.startsWith('/') ? '' : '/'}${path}`;
 }

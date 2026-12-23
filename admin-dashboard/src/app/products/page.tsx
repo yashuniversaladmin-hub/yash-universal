@@ -1,7 +1,8 @@
 'use client';
 
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { Suspense, useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import { apiAssetUrl, apiDelete, apiGet, apiPatch, apiPost, apiUpload, ApiError } from '@/lib/api';
 
 type Translation = { locale: 'EN' | 'AR'; name: string; description?: string | null };
@@ -56,14 +57,16 @@ function messageFrom(error: unknown) {
   return error instanceof ApiError ? error.message : 'The API is unavailable. Check the backend connection.';
 }
 
-export default function ProductsPage() {
+function ProductsContent() {
+  const searchParams = useSearchParams();
+  const initialSearch = searchParams.get('search') ?? '';
   const [products, setProducts] = useState<Product[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [warehouses, setWarehouses] = useState<Warehouse[]>([]);
   const [form, setForm] = useState<FormFields>(emptyForm);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [image, setImage] = useState<File | null>(null);
-  const [query, setQuery] = useState('');
+  const [query, setQuery] = useState(initialSearch);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [loading, setLoading] = useState(true);
@@ -90,8 +93,9 @@ export default function ProductsPage() {
   }, []);
 
   useEffect(() => {
-    void loadProducts();
-  }, [loadProducts]);
+    setQuery(initialSearch);
+    void loadProducts(initialSearch);
+  }, [initialSearch, loadProducts]);
 
   const setField = (name: keyof FormFields, value: string) => {
     setForm((current) => ({ ...current, [name]: value }));
@@ -149,7 +153,7 @@ export default function ProductsPage() {
         productId = editingId;
         const nextPrice = Number(form.price);
         const existingPrice = products.find((item) => item.id === editingId)?.currentPrice?.amount;
-        if (form.price && form.price !== existingPrice) {
+        if (form.price && (existingPrice === undefined || nextPrice !== Number(existingPrice))) {
           try {
             await apiPatch(`/products/${editingId}/price`, { amount: nextPrice });
           } catch (priceError) {
@@ -335,7 +339,11 @@ export default function ProductsPage() {
                 {products.map((product) => {
                   const english = product.translations.find((item) => item.locale === 'EN')?.name ?? '';
                   const arabic = product.translations.find((item) => item.locale === 'AR')?.name ?? '';
-                  const stock = product.inventories.reduce((total, entry) => total + entry.onHand, 0);
+                  const available = product.inventories.reduce(
+                    (total, entry) => total + Math.max(0, entry.onHand - entry.reserved - entry.damaged),
+                    0,
+                  );
+                  const onHand = product.inventories.reduce((total, entry) => total + entry.onHand, 0);
                   return (
                     <tr key={product.id}>
                       <td className="p-3 font-mono">
@@ -350,7 +358,7 @@ export default function ProductsPage() {
                       </td>
                       <td className="p-3">{product.category.translations.find((item) => item.locale === 'EN')?.name ?? product.category.slug}</td>
                       <td className="p-3">{product.currentPrice?.amount ?? '—'} SAR<div className="text-[#5B6573]">{product.vatClass.replace('_', ' ')}</div></td>
-                      <td className="p-3">{stock} {product.unit}</td>
+                      <td className="p-3">{available} avail. <div className="text-[#5B6573]">{onHand} on hand · {product.unit}</div></td>
                       <td className="p-3"><span className={product.active ? 'font-bold text-[#16845B]' : 'font-bold text-[#B7791F]'}>{product.active ? 'Active' : 'Inactive'}</span></td>
                       <td className="p-3">
                         <div className="flex flex-wrap gap-2">
@@ -369,5 +377,13 @@ export default function ProductsPage() {
         )}
       </section>
     </div>
+  );
+}
+
+export default function ProductsPage() {
+  return (
+    <Suspense fallback={<div className="p-6 text-sm text-[#5B6573]">Loading products…</div>}>
+      <ProductsContent />
+    </Suspense>
   );
 }

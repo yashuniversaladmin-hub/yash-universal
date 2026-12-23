@@ -5,20 +5,24 @@ import {
   IsEnum,
   IsInt,
   IsIn,
+  IsNumber,
   IsOptional,
   IsString,
-  IsUUID,
   Max,
   MaxLength,
   Min,
   MinLength,
   IsDateString,
 } from 'class-validator';
-import { Type } from 'class-transformer';
+import { Transform, Type } from 'class-transformer';
+import { IsPgUuid } from '../../shared/uuid.validation';
+
+const toOptionalNumber = ({ value }: { value: unknown }) =>
+  value === null || value === undefined || value === '' ? value : Number(value);
 
 export class RedeemRewardDto {
   @ApiProperty()
-  @IsUUID()
+  @IsPgUuid()
   rewardId!: string;
 
   @ApiProperty({ minLength: 12, maxLength: 120 })
@@ -30,7 +34,7 @@ export class RedeemRewardDto {
 
 export class AdminAdjustPointsDto {
   @ApiProperty()
-  @IsUUID()
+  @IsPgUuid()
   customerId!: string;
 
   @ApiProperty({ description: 'Positive to add points, negative to deduct.' })
@@ -67,7 +71,7 @@ export class UpdateMembershipStatusDto {
 
 export class CreateMembershipDto {
   @ApiProperty()
-  @IsUUID()
+  @IsPgUuid()
   customerId!: string;
 }
 
@@ -87,6 +91,7 @@ export class UpdateTierDto {
   @ApiPropertyOptional({ minimum: 0 })
   @IsOptional()
   @Type(() => Number)
+  @IsNumber({ maxDecimalPlaces: 2 })
   @Min(0)
   minimumLifetimeSpend?: number;
 
@@ -99,7 +104,7 @@ export class UpdateTierDto {
 
   @ApiPropertyOptional()
   @IsOptional()
-  @Type(() => Number)
+  @Transform(toOptionalNumber)
   @IsInt()
   @Min(1)
   validityDays?: number | null;
@@ -163,6 +168,7 @@ export class UpdateLoyaltySettingsDto {
   @ApiPropertyOptional({ minimum: 0.01 })
   @IsOptional()
   @Type(() => Number)
+  @IsNumber({ maxDecimalPlaces: 2 })
   @Min(0.01)
   spendAmount?: number;
 
@@ -224,32 +230,33 @@ export class CreateRewardDto {
 
   @ApiPropertyOptional({ minimum: 0.01 })
   @IsOptional()
-  @Type(() => Number)
+  @Transform(toOptionalNumber)
+  @IsNumber({ maxDecimalPlaces: 2 })
   @Min(0.01)
   discountAmount?: number;
 
   @ApiPropertyOptional()
   @IsOptional()
-  @IsUUID()
+  @IsPgUuid()
   productId?: string;
 
   @ApiPropertyOptional({ minimum: 0 })
   @IsOptional()
-  @Type(() => Number)
+  @Transform(toOptionalNumber)
   @IsInt()
   @Min(0)
   stockQuantity?: number;
 
   @ApiPropertyOptional({ minimum: 1 })
   @IsOptional()
-  @Type(() => Number)
+  @Transform(toOptionalNumber)
   @IsInt()
   @Min(1)
   perCustomerLimit?: number | null;
 
   @ApiPropertyOptional()
   @IsOptional()
-  @IsUUID()
+  @IsPgUuid()
   requiredTierId?: string | null;
 
   @ApiPropertyOptional()

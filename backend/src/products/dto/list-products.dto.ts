@@ -1,6 +1,7 @@
 import { Transform, Type } from 'class-transformer';
-import { IsBoolean, IsInt, IsOptional, IsString, IsUUID, Max, Min } from 'class-validator';
+import { IsBoolean, IsInt, IsOptional, IsString, Max, Min } from 'class-validator';
 import { ApiPropertyOptional } from '@nestjs/swagger';
+import { IsPgUuid } from '../../shared/uuid.validation';
 
 export class ListProductsDto {
   @ApiPropertyOptional()
@@ -11,7 +12,7 @@ export class ListProductsDto {
   @ApiPropertyOptional()
   @IsOptional()
   @IsString()
-  @IsUUID()
+  @IsPgUuid()
   categoryId?: string;
 
   @ApiPropertyOptional()

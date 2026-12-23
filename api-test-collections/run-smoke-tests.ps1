@@ -1,4 +1,8 @@
-$BaseUrl = "http://127.0.0.1:3003"
+param(
+    [string]$BaseUrl = "http://127.0.0.1:3003",
+    [switch]$SkipDocs
+)
+
 $failures = 0
 
 function Test-JsonHealth {
@@ -11,6 +15,33 @@ function Test-JsonHealth {
     }
     catch {
         Write-Error "FAIL GET /api/v1/health: $($_.Exception.Message)"
+        $script:failures++
+    }
+}
+
+function Test-PublicCatalog {
+    try {
+        $categories = Invoke-RestMethod -Uri "$BaseUrl/api/v1/catalog/categories" -Method Get -TimeoutSec 10
+        Write-Host "PASS GET /api/v1/catalog/categories -> count=$($categories.Count)"
+    }
+    catch {
+        Write-Error "FAIL GET /api/v1/catalog/categories: $($_.Exception.Message)"
+        $script:failures++
+    }
+
+    try {
+        $products = Invoke-RestMethod -Uri "$BaseUrl/api/v1/catalog/products" -Method Get -TimeoutSec 10
+        Write-Host "PASS GET /api/v1/catalog/products -> count=$($products.Count)"
+        if ($products.Count -gt 0 -and $products[0].id) {
+            $detail = Invoke-RestMethod -Uri "$BaseUrl/api/v1/catalog/products/$($products[0].id)" -Method Get -TimeoutSec 10
+            if ($null -eq $detail -or $detail.id -ne $products[0].id) {
+                throw "Product detail mismatch for id=$($products[0].id)"
+            }
+            Write-Host "PASS GET /api/v1/catalog/products/$($products[0].id) -> ok"
+        }
+    }
+    catch {
+        Write-Error "FAIL GET /api/v1/catalog/products: $($_.Exception.Message)"
         $script:failures++
     }
 }
@@ -30,7 +61,10 @@ function Test-Swagger {
 }
 
 Test-JsonHealth
-Test-Swagger
+Test-PublicCatalog
+if (-not $SkipDocs) {
+    Test-Swagger
+}
 
 if ($failures -gt 0) {
     exit 1

@@ -5,7 +5,6 @@ import {
   Get,
   Param,
   Patch,
-  ParseUUIDPipe,
   Post,
   UseGuards,
 } from '@nestjs/common';
@@ -20,6 +19,7 @@ import { CategoriesService } from './categories.service';
 import { CreateCategoryDto } from './dto/create-category.dto';
 import { UpdateCategoryDto } from './dto/update-category.dto';
 import { ActivationDto } from '../products/dto/activation.dto';
+import { PgUuidPipe } from '../shared/uuid.validation';
 
 @ApiTags('catalog')
 @Controller('catalog/categories')
@@ -48,7 +48,7 @@ export class CategoriesController {
 
   @Get(':id')
   @ApiOperation({ summary: 'Get category details' })
-  get(@Param('id', new ParseUUIDPipe({ version: '4' })) id: string) {
+  get(@Param('id', PgUuidPipe) id: string) {
     return this.categoriesService.get(id);
   }
 
@@ -63,7 +63,7 @@ export class CategoriesController {
   @Roles(AdminRole.SUPER_ADMIN, AdminRole.CATALOG_MANAGER)
   @ApiOperation({ summary: 'Update a category' })
   update(
-    @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
+    @Param('id', PgUuidPipe) id: string,
     @Body() dto: UpdateCategoryDto,
     @CurrentUser() user: AuthenticatedUser,
   ) {
@@ -74,7 +74,7 @@ export class CategoriesController {
   @Roles(AdminRole.SUPER_ADMIN, AdminRole.CATALOG_MANAGER)
   @ApiOperation({ summary: 'Activate or deactivate a category' })
   activation(
-    @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
+    @Param('id', PgUuidPipe) id: string,
     @Body() dto: ActivationDto,
     @CurrentUser() user: AuthenticatedUser,
   ) {
@@ -84,7 +84,7 @@ export class CategoriesController {
   @Delete(':id')
   @Roles(AdminRole.SUPER_ADMIN, AdminRole.CATALOG_MANAGER)
   @ApiOperation({ summary: 'Deactivate a category without deleting history' })
-  deactivate(@Param('id', new ParseUUIDPipe({ version: '4' })) id: string, @CurrentUser() user: AuthenticatedUser) {
+  deactivate(@Param('id', PgUuidPipe) id: string, @CurrentUser() user: AuthenticatedUser) {
     return this.categoriesService.deactivate(id, user.sub);
   }
 }

@@ -1,10 +1,11 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
-import { IsInt, IsString, IsUUID, Max, MaxLength, Min, MinLength } from 'class-validator';
+import { IsInt, IsString, Max, MaxLength, Min, MinLength } from 'class-validator';
+import { IsPgUuid } from '../../shared/uuid.validation';
 
 export class CreateProductReviewDto {
   @ApiProperty()
-  @IsUUID()
+  @IsPgUuid()
   orderItemId!: string;
 
   @ApiProperty({ minimum: 1, maximum: 5 })

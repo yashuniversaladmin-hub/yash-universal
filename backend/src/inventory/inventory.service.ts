@@ -5,9 +5,9 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InventoryMovementType, Prisma } from '@prisma/client';
-import { isUUID } from 'class-validator';
 import { AuditService } from '../audit/audit.service';
 import { PrismaService } from '../prisma/prisma.service';
+import { isPgUuid } from '../shared/uuid.validation';
 import { AdjustInventoryDto } from './dto/adjust-inventory.dto';
 
 @Injectable()
@@ -18,7 +18,7 @@ export class InventoryService {
   ) {}
 
   list(warehouseId?: string) {
-    if (warehouseId && !isUUID(warehouseId)) throw new BadRequestException('warehouseId must be a UUID.');
+    if (warehouseId && !isPgUuid(warehouseId)) throw new BadRequestException('warehouseId must be a UUID.');
     return this.prisma.inventory.findMany({
       where: warehouseId ? { warehouseId } : undefined,
       orderBy: [{ warehouse: { code: 'asc' } }, { product: { sku: 'asc' } }],
@@ -30,8 +30,8 @@ export class InventoryService {
   }
 
   movements(productId?: string, warehouseId?: string, limit?: string) {
-    if (productId && !isUUID(productId)) throw new BadRequestException('productId must be a UUID.');
-    if (warehouseId && !isUUID(warehouseId)) throw new BadRequestException('warehouseId must be a UUID.');
+    if (productId && !isPgUuid(productId)) throw new BadRequestException('productId must be a UUID.');
+    if (warehouseId && !isPgUuid(warehouseId)) throw new BadRequestException('warehouseId must be a UUID.');
     const parsedLimit = limit === undefined ? 100 : Number(limit);
     if (!Number.isInteger(parsedLimit) || parsedLimit < 1 || parsedLimit > 500) {
       throw new BadRequestException('limit must be an integer from 1 to 500.');

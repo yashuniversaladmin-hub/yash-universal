@@ -79,3 +79,27 @@ describe('ProductsService.create', () => {
     }));
   });
 });
+
+describe('ProductsService.catalogGet', () => {
+  it('returns the active price and sellable stock in the public catalog shape', async () => {
+    const activePrice = { amount: '11.50', currency: 'SAR' };
+    const product = {
+      id: 'a6a90401-3646-4f38-a153-d71d899529d8',
+      prices: [activePrice],
+      inventories: [
+        { onHand: 12, reserved: 2, damaged: 1 },
+        { onHand: 4, reserved: 0, damaged: 0 },
+      ],
+    };
+    const prisma = {
+      product: { findFirst: jest.fn().mockResolvedValue(product) },
+    } as unknown as PrismaService;
+    const service = new ProductsService(prisma, {} as AuditService);
+
+    const result = await service.catalogGet(product.id);
+
+    expect(result).toMatchObject({ price: activePrice, stockQty: 13 });
+    expect(result).not.toHaveProperty('prices');
+    expect(result).not.toHaveProperty('inventories');
+  });
+});

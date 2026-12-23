@@ -7,7 +7,6 @@ import {
   IsEnum,
   IsOptional,
   IsString,
-  IsUUID,
   Matches,
   MaxLength,
   MinLength,
@@ -15,6 +14,7 @@ import {
 } from 'class-validator';
 import { VatClass } from '@prisma/client';
 import { TranslationDto } from '../../shared/translation.dto';
+import { IsPgUuid } from '../../shared/uuid.validation';
 
 export class UpdateProductDto {
   @ApiPropertyOptional()
@@ -31,7 +31,7 @@ export class UpdateProductDto {
 
   @ApiPropertyOptional({ format: 'uuid' })
   @IsOptional()
-  @IsUUID()
+  @IsPgUuid()
   categoryId?: string;
 
   @ApiPropertyOptional({ maxLength: 40 })

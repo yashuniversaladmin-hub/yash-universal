@@ -2,7 +2,7 @@
   "version": "2.0.0",
   "tasks": [
     {
-      "label": "Check PostgreSQL at localhost:5433",
+      "label": "Check PostgreSQL connectivity",
       "type": "process",
       "command": "powershell.exe",
       "args": [

@@ -86,6 +86,44 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [lastOrderTotal, setLastOrderTotal] = useState<string>('');
   const [lastOrderPaymentStatus, setLastOrderPaymentStatus] = useState<string>('');
   const [membership, setMembership] = useState<MembershipProfile | null>(null);
+  const [storageReady, setStorageReady] = useState(false);
+
+  useEffect(() => {
+    try {
+      const savedCart = window.localStorage.getItem('yash_cart');
+      if (savedCart) {
+        const parsed = JSON.parse(savedCart) as CartItem[];
+        if (Array.isArray(parsed)) setCart(parsed);
+      }
+      const savedWishlist = window.localStorage.getItem('yash_wishlist');
+      if (savedWishlist) {
+        const parsed = JSON.parse(savedWishlist) as string[];
+        if (Array.isArray(parsed)) setWishlist(parsed);
+      }
+    } catch {
+      // Ignore invalid or blocked localStorage entries.
+    } finally {
+      setStorageReady(true);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!storageReady) return;
+    try {
+      window.localStorage.setItem('yash_cart', JSON.stringify(cart));
+    } catch {
+      // Ignore storage quota or privacy-mode errors.
+    }
+  }, [cart, storageReady]);
+
+  useEffect(() => {
+    if (!storageReady) return;
+    try {
+      window.localStorage.setItem('yash_wishlist', JSON.stringify(wishlist));
+    } catch {
+      // Ignore storage quota or privacy-mode errors.
+    }
+  }, [wishlist, storageReady]);
 
   useEffect(() => {
     document.documentElement.lang = lang;
@@ -162,30 +200,38 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     setCustomer(null);
     setPhone('');
     setMembership(null);
+    setSelectedRedemptionId(null);
+    setLastOrderId('');
+    setLastOrderTotal('');
+    setLastOrderPaymentStatus('');
   };
 
   const addToCart = (product: Product, qty = 1) => {
-    if (product.status === 'unavailable') return;
+    const safeQty = Number.isFinite(qty) ? Math.max(1, Math.trunc(qty)) : 1;
+    if (product.status === 'unavailable' || product.stockQty <= 0) return;
     setCart((prev) => {
       const existing = prev.find((i) => i.product.id === product.id);
       if (existing) {
-        const nextQty = Math.min(existing.quantity + qty, product.stockQty);
+        const nextQty = Math.min(existing.quantity + safeQty, product.stockQty);
         return prev.map((i) =>
-          i.product.id === product.id ? { ...i, quantity: nextQty } : i
+          i.product.id === product.id ? { ...i, product, quantity: nextQty } : i
         );
       }
-      return [...prev, { product, quantity: Math.min(qty, product.stockQty) }];
+      return [...prev, { product, quantity: Math.min(safeQty, product.stockQty) }];
     });
   };
 
   const updateQty = (productId: string, qty: number) => {
-    if (qty <= 0) {
+    if (!Number.isFinite(qty) || qty <= 0) {
       removeFromCart(productId);
       return;
     }
-    const stock = cart.find((i) => i.product.id === productId)?.product.stockQty ?? qty;
     setCart((prev) =>
-      prev.map((i) => (i.product.id === productId ? { ...i, quantity: Math.min(qty, stock) } : i))
+      prev.map((i) =>
+        i.product.id === productId
+          ? { ...i, quantity: Math.min(Math.trunc(qty), Math.max(1, i.product.stockQty)) }
+          : i
+      )
     );
   };
 

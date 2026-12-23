@@ -95,7 +95,7 @@ export class OrdersService {
 
         for (const [sku, quantity] of quantities.entries()) {
           const product = await tx.product.findFirst({
-            where: { sku, active: true },
+            where: { sku, active: true, category: { active: true } },
             include: {
               translations: true,
               prices: {

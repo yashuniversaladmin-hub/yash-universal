@@ -20,7 +20,7 @@
         "<node_internals>/**"
       ],
       "console": "integratedTerminal",
-      "preLaunchTask": "Check PostgreSQL at localhost:5433"
+      "preLaunchTask": "Check PostgreSQL connectivity"
     },
     {
       "name": "Debug Customer Website",

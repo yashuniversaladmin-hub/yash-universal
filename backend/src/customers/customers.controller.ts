@@ -11,6 +11,7 @@ import {
 import { ApiCookieAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import { Request, Response } from 'express';
+import { assertAllowedOriginIfPresent } from '../shared/origin.validation';
 import { CustomerAuthGuard } from './customer-auth.guard';
 import { CurrentCustomer } from './current-customer.decorator';
 import { AuthenticatedCustomer } from './customer-auth.types';
@@ -31,6 +32,12 @@ export class CustomersController {
     @Req() request: Request,
     @Res({ passthrough: true }) response: Response,
   ) {
+    assertAllowedOriginIfPresent(
+      request,
+      'CUSTOMER_ORIGIN',
+      'http://localhost:3001,http://localhost:3101',
+      'Customer request origin is not allowed.',
+    );
     const result = await this.customers.register(dto);
     this.setSessionCookie(response, result.token);
     return this.sessionResponse(request, result);
@@ -45,6 +52,12 @@ export class CustomersController {
     @Req() request: Request,
     @Res({ passthrough: true }) response: Response,
   ) {
+    assertAllowedOriginIfPresent(
+      request,
+      'CUSTOMER_ORIGIN',
+      'http://localhost:3001,http://localhost:3101',
+      'Customer request origin is not allowed.',
+    );
     const result = await this.customers.login(dto);
     this.setSessionCookie(response, result.token);
     return this.sessionResponse(request, result);
@@ -52,7 +65,13 @@ export class CustomersController {
 
   @Post('logout')
   @HttpCode(200)
-  logout(@Res({ passthrough: true }) response: Response) {
+  logout(@Req() request: Request, @Res({ passthrough: true }) response: Response) {
+    assertAllowedOriginIfPresent(
+      request,
+      'CUSTOMER_ORIGIN',
+      'http://localhost:3001,http://localhost:3101',
+      'Customer request origin is not allowed.',
+    );
     response.clearCookie('customer_access_token', {
       httpOnly: true,
       secure: process.env.COOKIE_SECURE === 'true',
